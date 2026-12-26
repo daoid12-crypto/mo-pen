@@ -3,139 +3,234 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>墨盤 539 v2.11（寶典對照版・311期完整底稿）</title>
+<title>墨盤 539 v2.17（寶典對照版・311期完整底稿）</title>
 <style>
   :root {
-    --bg: #0b1020;
-    --panel: #131b31;
-    --panel-2: #192440;
-    --border: #2a3a63;
-    --text: #e6ecff;
-    --muted: #9fb0d9;
-    --accent: #3b82f6;
-    --accent-2: #10b981;
-    --warn: #f59e0b;
-    --danger: #ef4444;
+    --bg: #0c1220;
+    --panel: #141d33;
+    --panel-2: #1b2847;
+    --border: #2c3f6b;
+    --text: #eef3ff;
+    --muted: #9fb2dc;
+    --blue: #3b82f6;
+    --teal: #14b8a6;
+    --emerald: #10b981;
+    --amber: #f59e0b;
+    --violet: #8b5cf6;
+    --rose: #f43f5e;
   }
   * { box-sizing: border-box; }
   body {
     margin: 0;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
-    background: var(--bg);
+    background: radial-gradient(circle at top right, #172546 0%, var(--bg) 55%);
     color: var(--text);
-    line-height: 1.5;
+    line-height: 1.55;
   }
-  .wrap { max-width: 1180px; margin: 0 auto; padding: 18px 16px 48px; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 18px 16px 56px; }
   header {
     display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
     gap: 12px; margin-bottom: 14px;
   }
-  h1 { margin: 0; font-size: 1.35rem; }
+  h1 { margin: 0; font-size: 1.38rem; letter-spacing: 0.3px; }
   .sub { color: var(--muted); font-size: 0.88rem; }
   .badge {
-    background: var(--panel-2); border: 1px solid var(--border);
-    padding: 6px 12px; border-radius: 999px; font-size: 0.82rem; color: #93c5fd;
+    background: linear-gradient(135deg, rgba(59,130,246,0.22), rgba(20,184,166,0.22));
+    border: 1px solid rgba(94,234,212,0.4);
+    padding: 6px 14px; border-radius: 999px; font-size: 0.83rem; color: #ccfbf1;
   }
   .banner {
-    background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.45);
-    color: #a7f3d0; padding: 10px 14px; border-radius: 10px; font-size: 0.88rem;
+    background: linear-gradient(90deg, rgba(16,185,129,0.14), rgba(59,130,246,0.12));
+    border: 1px solid rgba(16,185,129,0.45);
+    color: #d1fae5; padding: 10px 14px; border-radius: 10px; font-size: 0.88rem;
     margin-bottom: 14px;
   }
   .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
   .tab-btn {
     background: var(--panel); color: var(--text); border: 1px solid var(--border);
-    padding: 8px 12px; border-radius: 8px; cursor: pointer; font-size: 0.88rem;
+    padding: 8px 12px; border-radius: 8px; cursor: pointer; font-size: 0.88rem; transition: .15s;
   }
-  .tab-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  .tab-btn:hover { border-color: #60a5fa; }
+  .tab-btn.active {
+    background: linear-gradient(135deg, #2563eb, #0d9488);
+    border-color: transparent; color: #fff; font-weight: 600;
+  }
   .card {
     background: var(--panel); border: 1px solid var(--border);
     border-radius: 12px; padding: 16px; margin-bottom: 14px;
+    border-left: 4px solid var(--blue);
   }
-  .card h2 { margin: 0 0 10px; font-size: 1.05rem; color: #bfdbfe; }
+  .card.teal { border-left-color: var(--teal); }
+  .card.violet { border-left-color: var(--violet); }
+  .card.amber { border-left-color: var(--amber); }
+  .card.emerald { border-left-color: var(--emerald); }
+  .card.rose { border-left-color: var(--rose); }
+  .card h2 { margin: 0 0 10px; font-size: 1.06rem; color: #dbeafe; }
+  .card h3 { margin: 0 0 8px; font-size: 0.96rem; color: #bae6fd; }
   .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
   input, select, textarea {
     background: var(--bg); color: var(--text); border: 1px solid var(--border);
     border-radius: 8px; padding: 8px 10px; font-size: 0.92rem;
   }
   button {
-    background: var(--accent); color: #fff; border: none; border-radius: 8px;
-    padding: 8px 14px; cursor: pointer; font-size: 0.9rem;
+    background: var(--blue); color: #fff; border: none; border-radius: 8px;
+    padding: 8px 14px; cursor: pointer; font-size: 0.9rem; font-weight: 500;
   }
-  button.secondary { background: var(--panel-2); border: 1px solid var(--border); }
-  button.ok { background: var(--accent-2); color: #052e16; font-weight: 600; }
-  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; }
-  .grid-7 { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 8px; margin-top: 10px; }
+  button.teal { background: var(--teal); color: #042f2e; font-weight: 600; }
+  button.violet { background: var(--violet); color: #fff; }
+  button.amber { background: var(--amber); color: #271500; font-weight: 600; }
+  button.ok { background: var(--emerald); color: #052e16; font-weight: 600; }
+  button.secondary { background: var(--panel-2); border: 1px solid var(--border); color: var(--text); }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 14px; }
+  .grid-7 { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 8px; margin-top: 10px; }
   .day-box {
-    background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 8px;
-    font-size: 0.83rem;
+    background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 9px;
+    font-size: 0.83rem; cursor: pointer;
   }
-  .day-box.today { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .day-box.today { border-color: var(--teal); box-shadow: 0 0 0 1px var(--teal); background: rgba(20,184,166,0.08); }
   .pill {
     display: inline-block; background: var(--panel-2); border: 1px solid var(--border);
     padding: 2px 8px; border-radius: 999px; margin: 2px; font-size: 0.82rem;
   }
   .pill.hi { background: rgba(59,130,246,0.22); border-color: #60a5fa; color: #dbeafe; }
-  table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+  .pill.teal { background: rgba(20,184,166,0.2); border-color: #2dd4bf; color: #ccfbf1; }
+  .pill.amber { background: rgba(245,158,11,0.22); border-color: #fbbf24; color: #fef3c7; }
+  .pill.rose { background: rgba(244,63,94,0.22); border-color: #fb7185; color: #ffe4e6; }
+  .alert-overlap {
+    background: rgba(245,158,11,0.14); border: 1px solid rgba(251,191,36,0.6);
+    color: #fde68a; padding: 9px 12px; border-radius: 9px; margin-top: 10px; font-size: 0.88rem;
+  }
+  .ref-card {
+    background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 11px;
+    font-size: 0.85rem;
+  }
+  .ref-card .num-head {
+    display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;
+  }
+  .kpi-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+  .kpi {
+    background: var(--bg); border: 1px solid var(--border); border-radius: 9px;
+    padding: 9px 12px; min-width: 140px;
+  }
+  .kpi .lbl { color: var(--muted); font-size: 0.78rem; }
+  .kpi .val { font-size: 1.08rem; font-weight: 700; color: #93c5fd; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
   th, td { border-bottom: 1px solid var(--border); padding: 7px 6px; text-align: left; }
   th { color: var(--muted); font-weight: 600; }
-  .muted { color: var(--muted); font-size: 0.85rem; }
+  .muted { color: var(--muted); font-size: 0.84rem; }
   .panel-tab { display: none; }
   .panel-tab.active { display: block; }
+  .ball-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(115px, 1fr)); gap: 8px; margin-top: 10px; }
+  .ball-tile {
+    background: var(--bg); border: 1px solid var(--border); border-radius: 9px; padding: 8px;
+    font-size: 0.82rem;
+  }
+  .ball-tile.hot { border-color: rgba(244,63,94,0.65); background: rgba(244,63,94,0.08); }
+  .ball-tile.cold { border-color: rgba(59,130,246,0.65); background: rgba(59,130,246,0.08); }
+  .pick-chip {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 38px; height: 38px; border-radius: 50%; margin: 3px;
+    background: var(--bg); border: 1px solid var(--border); cursor: pointer; font-weight: 600;
+  }
+  .pick-chip.sel { background: var(--violet); border-color: #c4b5fd; color: #fff; }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
     <div>
-      <h1>墨盤 539 v2.11（寶典對照版）</h1>
+      <h1>墨盤 539 v2.17（寶典對照版）</h1>
       <div class="sub" id="statusBar">載入中...</div>
     </div>
-    <div class="badge">本機離線版｜1 支 = 80 元｜內建 311 期底稿</div>
+    <div class="badge">1 支 = 80 元｜二星80・三星320・四星1280｜內建 311 期</div>
   </header>
 
-  <div class="banner" id="dataBanner">
+  <div class="banner">
     已內建合併版 311 期開獎底稿（115001 ～ 115311，2026-01-01 ～ 2026-12-25）。本機新增或匯入的紀錄會自動保存在瀏覽器 <code>localStorage</code>。
   </div>
 
   <div class="tabs" id="tabBar">
     <button class="tab-btn active" data-tab="t1">1. 雙權重抓牌</button>
-    <button class="tab-btn" data-tab="t2">2. 連碰試算&互咬</button>
+    <button class="tab-btn" data-tab="t2">2. 連碰試算&amp;互咬</button>
     <button class="tab-btn" data-tab="t3">3. 立柱試算器</button>
-    <button class="tab-btn" data-tab="t4">4. 冷熱號&遺漏</button>
-    <button class="tab-btn" data-tab="t5">5. 新增開獎&備份</button>
+    <button class="tab-btn" data-tab="t4">4. 冷熱號&amp;遺漏</button>
+    <button class="tab-btn" data-tab="t5">5. 新增開獎&amp;備份</button>
     <button class="tab-btn" data-tab="t6">6. 模擬考回測</button>
-    <button class="tab-btn" data-tab="t7">7. 下注紀錄&損益</button>
+    <button class="tab-btn" data-tab="t7">7. 下注紀錄&amp;損益</button>
     <button class="tab-btn" data-tab="t8">8. 尾數專區</button>
   </div>
 
   <!-- 1. 雙權重抓牌 -->
   <section class="panel-tab active" id="t1">
-    <div class="card">
+    <div class="card teal">
       <h2>日子牌日期點選（週一～週六開獎、週日休息）</h2>
       <div class="row">
         <label>選擇日期：<input type="date" id="datePicker" value="2026-12-26"></label>
-        <span class="muted" id="dateInfo"></span>
+        <span class="pill teal" id="dateInfo"></span>
+        <label>本週日子牌：<input type="text" id="manualDayCards" value="22 24 26" style="width:140px" placeholder="如 22 24 26"></label>
+        <label>高雄週牌：<input type="text" id="kaohsiungCards" value="04 18 27" style="width:140px" placeholder="如 04 18 27"></label>
         <button class="secondary" id="btnUseLatest">帶入最新期母號</button>
       </div>
       <div class="grid-7" id="weekStrip"></div>
     </div>
 
     <div class="card">
-      <h2>輸入上一期 5 顆母號（已自動帶入最新期）</h2>
+      <h2>輸入上一期 5 顆母號 &amp; 電腦交叉比對自動抓牌</h2>
       <div class="row">
         <input type="text" id="motherInput" style="min-width:220px" placeholder="例如 04 06 19 34 36">
         <button id="btnCalcWeight">執行雙權重交叉比對</button>
+        <button class="teal" id="btnAutoPick">電腦交叉比對自動抓牌</button>
         <span class="muted" id="motherEcho"></span>
       </div>
+      <div id="overlapAlert"></div>
+      <div id="autoPickOut" style="margin-top:10px"></div>
+    </div>
+
+    <div class="card emerald">
+      <h2>電腦自動挑選坐車號碼推薦專區</h2>
+      <div class="row" style="margin-bottom:8px">
+        <label>坐車單位：
+          <select id="carUnits">
+            <option value="0.1">0.1 車 (300元)</option>
+            <option value="0.2">0.2 車 (600元)</option>
+            <option value="0.3">0.3 車 (900元)</option>
+            <option value="0.4">0.4 車 (1,200元)</option>
+            <option value="0.5">0.5 車 (1,500元)</option>
+            <option value="0.6">0.6 車 (1,800元)</option>
+            <option value="0.7">0.7 車 (2,100元)</option>
+            <option value="0.8">0.8 車 (2,400元)</option>
+            <option value="0.9">0.9 車 (2,700元)</option>
+            <option value="1" selected>1 車 (3,000元)</option>
+          </select>
+        </label>
+        <label>中獎金額（元）：<input type="number" id="carWin" value="21200" min="0" style="width:120px"></label> <button class="secondary" type="button" id="btnEstCarWin">帶入預估(21,200×單位)</button>
+      </div>
+      <div id="carPickOut"></div>
+      <div id="carPickCostOut" style="margin-top:8px"></div>
+      <div id="carPickComment" class="alert-overlap" style="display:none"></div>
+    </div>
+
+    <div class="card violet">
+      <h2>手動自選專區（最多選 8 個號碼 ＋ 一鍵健檢）</h2>
+      <div class="row">
+        <input type="text" id="customPickInput" value="04 06 19 34 36 08 12 24" style="min-width:260px" placeholder="最多 8 碼">
+        <button class="violet" id="btnCheckCustom">一鍵健檢</button>
+        <button class="secondary" id="btnClearCustom">清空</button>
+        <button class="secondary" id="btnSyncCombo">送往連碰試算</button>
+      </div>
+      <div id="chipPicker" style="margin-top:8px"></div>
+      <div id="customPickOut" style="margin-top:10px"></div>
+      <div id="customPickComment" class="alert-overlap" style="display:none"></div>
     </div>
 
     <div class="grid-2">
-      <div class="card">
-        <h2>寶典：一起開彙整（參考拖牌）</h2>
+      <div class="card amber">
+        <h2>寶典：一起開彙整 &amp; 拖牌對照區（含綜合評語）</h2>
+        <div id="refSummaryOut" class="alert-overlap" style="margin-top:0;margin-bottom:10px"></div>
         <div id="refDragOut"></div>
       </div>
-      <div class="card">
-        <h2>雙權重抓牌 Top 12（歷史拖牌 + 近30期熱度）</h2>
+      <div class="card emerald">
+        <h2>雙權重抓牌 Top 12（歷史拖牌 + 近30期熱度 + 週牌加權）</h2>
         <div id="weightOut"></div>
       </div>
     </div>
@@ -143,45 +238,95 @@
 
   <!-- 2. 連碰試算&互咬 -->
   <section class="panel-tab" id="t2">
-    <div class="card">
-      <h2>連碰試算 & 互咬檢查</h2>
+    <div class="card teal">
+      <h2>連碰試算 &amp; 互咬檢查（支平算 80/支基準・含扣成本前後中獎金額）</h2>
       <div class="row">
-        <input type="text" id="comboNums" value="04 06 19 34 36 12 28" style="min-width:260px">
-        <select id="comboK">
-          <option value="2">二星連碰</option>
-          <option value="3" selected>三星連碰</option>
-          <option value="4">四星連碰</option>
-        </select>
-        <button id="btnCombo">計算碰數與成本</button>
+        <label>號碼：<input type="text" id="comboNums" value="04 06 19 34 36 12 28" style="min-width:240px"></label>
+        <span class="row" style="gap:6px">
+          <span class="muted">碰別（可複選）：</span>
+          <label><input type="checkbox" class="combo-k" value="2"> 二星</label>
+          <label><input type="checkbox" class="combo-k" value="3" checked> 三星</label>
+          <label><input type="checkbox" class="combo-k" value="4"> 四星</label>
+        </span>
+        <label>下注單位（支）：
+          <select id="comboUnits">
+            <option value="0.1">0.1 支</option>
+            <option value="0.2">0.2 支</option>
+            <option value="0.3">0.3 支</option>
+            <option value="0.4">0.4 支</option>
+            <option value="0.5">0.5 支</option>
+            <option value="0.6">0.6 支</option>
+            <option value="0.7">0.7 支</option>
+            <option value="0.8">0.8 支</option>
+            <option value="0.9">0.9 支</option>
+            <option value="1" selected>1 支</option>
+          </select>
+        </label>
+        <label>自訂/覆蓋中獎金額（元）：<input type="number" id="comboWin" value="0" min="0" style="width:115px"></label> <label><input type="checkbox" id="comboAutoEst" checked> 自動帶入預估中獎金額（二星5,300/三星57,000/四星750,000）</label>
+        <button class="teal" id="btnCombo">計算碰數與成本</button>
       </div>
-      <div id="comboOut" style="margin-top:10px"></div>
+      <div id="comboOut" style="margin-top:12px"></div>
     </div>
   </section>
 
   <!-- 3. 立柱試算器 -->
   <section class="panel-tab" id="t3">
-    <div class="card">
-      <h2>立柱試算器</h2>
-      <div class="row">
-        <textarea id="pillarInput" rows="3" style="width:100%;max-width:520px">04,14,24&#10;06,16,26&#10;19,29,39</textarea>
-        <button id="btnPillar">計算立柱組數</button>
+    <div class="card violet">
+      <h2>立柱試算器（0.1～1 支數＋碰數說明＋成本對照表）</h2>
+      <div class="row" style="align-items:flex-start">
+        <textarea id="pillarInput" rows="3" style="width:100%;max-width:460px">04,14,24
+06,16,26
+19,29,39</textarea>
+        <div class="row">
+          <span class="row" style="gap:6px">
+            <span class="muted">碰別（可複選）：</span>
+            <label><input type="checkbox" class="pillar-k" value="2" checked> 二星</label>
+            <label><input type="checkbox" class="pillar-k" value="3"> 三星</label>
+            <label><input type="checkbox" class="pillar-k" value="4"> 四星</label>
+          </span>
+          <label>下注單位（支）：
+            <select id="pillarUnits">
+              <option value="0.1">0.1 支</option>
+              <option value="0.2">0.2 支</option>
+              <option value="0.3">0.3 支</option>
+              <option value="0.4">0.4 支</option>
+              <option value="0.5">0.5 支</option>
+              <option value="0.6">0.6 支</option>
+              <option value="0.7">0.7 支</option>
+              <option value="0.8">0.8 支</option>
+              <option value="0.9">0.9 支</option>
+              <option value="1" selected>1 支</option>
+            </select>
+          </label>
+          <label>自訂/覆蓋中獎金額（元）：<input type="number" id="pillarWin" value="0" min="0" style="width:115px"></label> <label><input type="checkbox" id="pillarAutoEst" checked> 自動帶入預估中獎金額（二星5,300/三星57,000/四星750,000）</label>
+          <button class="violet" id="btnPillar">計算立柱組數</button>
+        </div>
       </div>
-      <div id="pillarOut" style="margin-top:10px"></div>
+      <div id="pillarOut" style="margin-top:12px"></div>
     </div>
   </section>
 
   <!-- 4. 冷熱號&遺漏 -->
   <section class="panel-tab" id="t4">
-    <div class="card">
-      <h2>冷熱號 & 遺漏統計（1～39）</h2>
+    <div class="card rose">
+      <h2>冷熱號 &amp; 遺漏統計（1～39・紅框熱門 / 藍框冷門）</h2>
+      <div class="row" style="margin-bottom:8px">
+        <label>排序：
+          <select id="hcSort">
+            <option value="freq">依開出次數（熱→冷）</option>
+            <option value="gap">依遺漏期數（久→近）</option>
+            <option value="num">依號碼（01→39）</option>
+          </select>
+        </label>
+      </div>
       <div id="hotColdOut"></div>
     </div>
   </section>
 
   <!-- 5. 新增開獎&備份 -->
   <section class="panel-tab" id="t5">
-    <div class="card">
-      <h2>新增單期開獎</h2>
+    <div class="card emerald">
+      <h2>新增單期開獎 &amp; 備份還原</h2>
       <div class="row">
         <input type="number" id="newId" placeholder="期別 115312" style="width:130px">
         <input type="date" id="newDate" value="2026-12-26">
@@ -193,28 +338,79 @@
         <label class="secondary" style="padding:8px 12px;border-radius:8px;cursor:pointer">
           匯入 JSON <input type="file" id="importFile" accept=".json" style="display:none">
         </label>
-        <button class="secondary" id="btnReset311">還原內建 311 期底稿</button>
+        <button class="amber" id="btnReset311">還原內建 311 期底稿</button>
       </div>
       <div id="ioMsg" class="muted" style="margin-top:8px"></div>
+    </div>
+
+    <div class="card">
+      <h2>前時期開獎號碼明細（最新 25 期）</h2>
+      <div id="historyTableOut"></div>
     </div>
   </section>
 
   <!-- 6. 模擬考回測 -->
   <section class="panel-tab" id="t6">
-    <div class="card">
-      <h2>模擬考回測（近 30 期拖尾 Top 5 尾數命中率）</h2>
+    <div class="card amber">
+      <h2>模擬考回測（近 30 期逐期驗證・拖尾 Top 5 尾數命中率）</h2>
       <div id="backtestOut"></div>
     </div>
   </section>
 
   <!-- 7. 下注紀錄&損益 -->
   <section class="panel-tab" id="t7">
-    <div class="card">
-      <h2>下注紀錄 & 損益</h2>
+    <div class="card emerald">
+      <h2>下注紀錄 &amp; 損益（手動輸入號碼＋下注單位＋有無中獎及金額）</h2>
       <div class="row">
-        <input type="text" id="betDesc" placeholder="描述（如 115312 坐車 04）" style="width:220px">
-        <input type="number" id="betCost" placeholder="成本(元)" style="width:120px">
-        <input type="number" id="betWin" placeholder="派彩(元)" style="width:120px">
+        <input type="text" id="betNums" placeholder="號碼（如 04 06 19 或 04）" style="width:200px">
+        <select id="betType">
+          <option value="連碰">連碰</option>
+          <option value="立柱">立柱</option>
+          <option value="坐車">坐車</option>
+        </select>
+        <span class="row" style="gap:6px">
+          <label><input type="checkbox" class="bet-k" value="2"> 二星</label>
+          <label><input type="checkbox" class="bet-k" value="3" checked> 三星</label>
+          <label><input type="checkbox" class="bet-k" value="4"> 四星</label>
+        </span>
+        <label>連碰下注單位：<select id="betComboUnits">
+          <option value="0.1">0.1 支</option>
+          <option value="0.2">0.2 支</option>
+          <option value="0.3">0.3 支</option>
+          <option value="0.4">0.4 支</option>
+          <option value="0.5">0.5 支</option>
+          <option value="0.6">0.6 支</option>
+          <option value="0.7">0.7 支</option>
+          <option value="0.8">0.8 支</option>
+          <option value="0.9">0.9 支</option>
+          <option value="1" selected>1 支</option>
+        </select></label>
+        <label>立柱下注單位：<select id="betPillarUnits">
+          <option value="0.1">0.1 支</option>
+          <option value="0.2">0.2 支</option>
+          <option value="0.3">0.3 支</option>
+          <option value="0.4">0.4 支</option>
+          <option value="0.5">0.5 支</option>
+          <option value="0.6">0.6 支</option>
+          <option value="0.7">0.7 支</option>
+          <option value="0.8">0.8 支</option>
+          <option value="0.9">0.9 支</option>
+          <option value="1" selected>1 支</option>
+        </select></label>
+        <label>坐車下注單位：<select id="betCarUnits">
+          <option value="0.1">0.1 車</option>
+          <option value="0.2">0.2 車</option>
+          <option value="0.3">0.3 車</option>
+          <option value="0.4">0.4 車</option>
+          <option value="0.5">0.5 車</option>
+          <option value="0.6">0.6 車</option>
+          <option value="0.7">0.7 車</option>
+          <option value="0.8">0.8 車</option>
+          <option value="0.9">0.9 車</option>
+          <option value="1" selected>1 車</option>
+        </select></label>
+        <label><input type="checkbox" id="betHit"> 有中獎</label>
+        <input type="number" id="betWinAmt" placeholder="中獎金額(元)" min="0" style="width:125px">
         <button class="ok" id="btnAddBet">新增紀錄</button>
       </div>
       <div id="betOut" style="margin-top:12px"></div>
@@ -223,19 +419,19 @@
 
   <!-- 8. 尾數專區 -->
   <section class="panel-tab" id="t8">
-    <div class="card">
+    <div class="card violet">
       <h2>尾數專區（全期 311 期 ＋ 近 30 期 雙欄交叉比對）</h2>
       <div class="row">
         <input type="text" id="tailInput" style="min-width:220px" placeholder="當期 5 碼">
-        <button id="btnTailCalc">交叉比對尾數機率</button>
+        <button class="violet" id="btnTailCalc">交叉比對尾數機率</button>
         <button class="secondary" id="btnTailLatest">帶入最新期</button>
       </div>
       <div class="grid-2" style="margin-top:14px">
-        <div>
+        <div class="ref-card">
           <h3>全期交叉比對（311 期）</h3>
           <div id="tailFullOut"></div>
         </div>
-        <div>
+        <div class="ref-card">
           <h3>近 30 期交叉比對</h3>
           <div id="tailRecentOut"></div>
         </div>
@@ -248,7 +444,13 @@
 const BUILTIN_DRAWS = [{"d":"2026-01-01","id":115001,"n":[15,16,18,29,36]},{"d":"2026-01-02","id":115002,"n":[17,18,25,36,39]},{"d":"2026-01-03","id":115003,"n":[22,23,31,32,38]},{"d":"2026-01-05","id":115004,"n":[10,16,18,34,39]},{"d":"2026-01-06","id":115005,"n":[1,2,6,11,33]},{"d":"2026-01-07","id":115006,"n":[5,10,14,15,28]},{"d":"2026-01-08","id":115007,"n":[3,8,10,21,30]},{"d":"2026-01-09","id":115008,"n":[1,12,14,22,34]},{"d":"2026-01-10","id":115009,"n":[11,25,26,34,38]},{"d":"2026-01-12","id":115010,"n":[3,13,18,24,30]},{"d":"2026-01-13","id":115011,"n":[6,16,17,19,31]},{"d":"2026-01-14","id":115012,"n":[1,2,16,33,35]},{"d":"2026-01-15","id":115013,"n":[1,2,3,19,36]},{"d":"2026-01-16","id":115014,"n":[18,19,22,27,29]},{"d":"2026-01-17","id":115015,"n":[2,10,11,24,37]},{"d":"2026-01-19","id":115016,"n":[12,16,23,24,29]},{"d":"2026-01-20","id":115017,"n":[16,19,23,25,34]},{"d":"2026-01-21","id":115018,"n":[4,15,23,27,38]},{"d":"2026-01-22","id":115019,"n":[3,6,11,30,34]},{"d":"2026-01-23","id":115020,"n":[3,11,12,21,31]},{"d":"2026-01-24","id":115021,"n":[6,7,15,35,37]},{"d":"2026-01-26","id":115022,"n":[6,15,23,26,30]},{"d":"2026-01-27","id":115023,"n":[5,17,18,23,32]},{"d":"2026-01-28","id":115024,"n":[10,11,23,24,29]},{"d":"2026-01-29","id":115025,"n":[6,11,28,36,37]},{"d":"2026-01-30","id":115026,"n":[16,17,29,30,36]},{"d":"2026-01-31","id":115027,"n":[5,12,16,21,32]},{"d":"2026-02-02","id":115028,"n":[6,8,31,37,38]},{"d":"2026-02-03","id":115029,"n":[3,5,11,15,23]},{"d":"2026-02-04","id":115030,"n":[8,17,22,27,28]},{"d":"2026-02-05","id":115031,"n":[8,9,13,32,35]},{"d":"2026-02-06","id":115032,"n":[1,6,29,32,34]},{"d":"2026-02-07","id":115033,"n":[3,8,22,27,32]},{"d":"2026-02-09","id":115034,"n":[16,21,25,31,35]},{"d":"2026-02-10","id":115035,"n":[10,11,17,22,36]},{"d":"2026-02-11","id":115036,"n":[11,15,18,29,33]},{"d":"2026-02-12","id":115037,"n":[1,12,21,35,37]},{"d":"2026-02-13","id":115038,"n":[4,28,31,33,34]},{"d":"2026-02-14","id":115039,"n":[1,3,13,31,36]},{"d":"2026-02-15","id":115040,"n":[11,13,18,22,34]},{"d":"2026-02-16","id":115041,"n":[5,7,15,18,34]},{"d":"2026-02-17","id":115042,"n":[6,8,11,20,21]},{"d":"2026-02-18","id":115043,"n":[8,10,12,32,33]},{"d":"2026-02-19","id":115044,"n":[8,15,19,25,27]},{"d":"2026-02-20","id":115045,"n":[4,11,22,23,27]},{"d":"2026-02-21","id":115046,"n":[1,8,19,20,25]},{"d":"2026-02-22","id":115047,"n":[8,13,16,24,25]},{"d":"2026-02-23","id":115048,"n":[3,10,12,27,36]},{"d":"2026-02-24","id":115049,"n":[16,23,25,32,36]},{"d":"2026-02-25","id":115050,"n":[5,22,28,35,36]},{"d":"2026-02-26","id":115051,"n":[3,6,9,31,39]},{"d":"2026-02-27","id":115052,"n":[1,22,23,37,39]},{"d":"2026-02-28","id":115053,"n":[2,4,13,26,27]},{"d":"2026-03-01","id":115054,"n":[2,8,15,29,31]},{"d":"2026-03-02","id":115055,"n":[3,12,20,21,27]},{"d":"2026-03-03","id":115056,"n":[2,19,21,32,35]},{"d":"2026-03-04","id":115057,"n":[4,8,12,16,17]},{"d":"2026-03-05","id":115058,"n":[1,4,8,12,36]},{"d":"2026-03-06","id":115059,"n":[19,24,29,32,34]},{"d":"2026-03-07","id":115060,"n":[15,17,18,34,36]},{"d":"2026-03-09","id":115061,"n":[7,12,15,32,38]},{"d":"2026-03-10","id":115062,"n":[11,12,14,17,32]},{"d":"2026-03-11","id":115063,"n":[5,15,26,37,38]},{"d":"2026-03-12","id":115064,"n":[4,5,7,23,35]},{"d":"2026-03-13","id":115065,"n":[2,5,11,12,15]},{"d":"2026-03-14","id":115066,"n":[8,10,18,20,34]},{"d":"2026-03-16","id":115067,"n":[17,19,21,29,34]},{"d":"2026-03-17","id":115068,"n":[11,13,19,22,27]},{"d":"2026-03-18","id":115069,"n":[21,22,31,32,35]},{"d":"2026-03-19","id":115070,"n":[5,23,25,30,37]},{"d":"2026-03-20","id":115071,"n":[3,11,15,33,39]},{"d":"2026-03-21","id":115072,"n":[7,14,15,19,22]},{"d":"2026-03-23","id":115073,"n":[7,12,24,29,35]},{"d":"2026-03-24","id":115074,"n":[10,20,28,29,36]},{"d":"2026-03-25","id":115075,"n":[3,13,31,33,36]},{"d":"2026-03-26","id":115076,"n":[14,17,20,24,37]},{"d":"2026-03-27","id":115077,"n":[8,18,24,34,35]},{"d":"2026-03-28","id":115078,"n":[6,9,11,16,17]},{"d":"2026-03-30","id":115079,"n":[6,8,20,22,32]},{"d":"2026-03-31","id":115080,"n":[9,16,23,35,39]},{"d":"2026-04-01","id":115081,"n":[3,10,11,13,23]},{"d":"2026-04-02","id":115082,"n":[1,9,13,18,21]},{"d":"2026-04-03","id":115083,"n":[6,8,9,25,35]},{"d":"2026-04-04","id":115084,"n":[4,17,25,31,36]},{"d":"2026-04-06","id":115085,"n":[7,11,17,31,34]},{"d":"2026-04-07","id":115086,"n":[4,8,21,27,29]},{"d":"2026-04-08","id":115087,"n":[2,4,5,6,29]},{"d":"2026-04-09","id":115088,"n":[2,15,25,31,38]},{"d":"2026-04-10","id":115089,"n":[9,21,25,27,30]},{"d":"2026-04-11","id":115090,"n":[7,12,17,24,31]},{"d":"2026-04-13","id":115091,"n":[18,30,31,37,38]},{"d":"2026-04-14","id":115092,"n":[9,14,27,29,33]},{"d":"2026-04-15","id":115093,"n":[2,9,11,29,30]},{"d":"2026-04-16","id":115094,"n":[6,8,12,21,30]},{"d":"2026-04-17","id":115095,"n":[1,2,7,16,26]},{"d":"2026-04-18","id":115096,"n":[7,25,26,29,31]},{"d":"2026-04-20","id":115097,"n":[3,4,5,20,36]},{"d":"2026-04-21","id":115098,"n":[1,6,14,26,28]},{"d":"2026-04-22","id":115099,"n":[5,7,24,38,39]},{"d":"2026-04-23","id":115100,"n":[2,10,17,25,35]},{"d":"2026-04-24","id":115101,"n":[16,21,25,29,34]},{"d":"2026-04-25","id":115102,"n":[3,20,21,22,33]},{"d":"2026-04-27","id":115103,"n":[8,18,20,23,27]},{"d":"2026-04-28","id":115104,"n":[7,8,21,35,38]},{"d":"2026-04-29","id":115105,"n":[2,6,22,32,36]},{"d":"2026-04-30","id":115106,"n":[6,15,27,30,31]},{"d":"2026-05-01","id":115107,"n":[2,3,14,16,20]},{"d":"2026-05-02","id":115108,"n":[8,9,17,25,38]},{"d":"2026-05-04","id":115109,"n":[8,22,26,36,39]},{"d":"2026-05-05","id":115110,"n":[8,16,24,27,37]},{"d":"2026-05-06","id":115111,"n":[4,10,11,34,39]},{"d":"2026-05-07","id":115112,"n":[1,6,18,25,36]},{"d":"2026-05-08","id":115113,"n":[18,19,23,26,28]},{"d":"2026-05-09","id":115114,"n":[11,18,21,22,25]},{"d":"2026-05-11","id":115115,"n":[2,13,21,36,37]},{"d":"2026-05-12","id":115116,"n":[1,4,12,22,26]},{"d":"2026-05-13","id":115117,"n":[2,6,7,9,23]},{"d":"2026-05-14","id":115118,"n":[8,18,28,35,39]},{"d":"2026-05-15","id":115119,"n":[1,13,23,25,36]},{"d":"2026-05-16","id":115120,"n":[2,11,28,32,33]},{"d":"2026-05-18","id":115121,"n":[8,15,20,32,33]},{"d":"2026-05-19","id":115122,"n":[4,6,24,31,32]},{"d":"2026-05-20","id":115123,"n":[1,20,21,23,35]},{"d":"2026-05-21","id":115124,"n":[9,25,28,34,36]},{"d":"2026-05-22","id":115125,"n":[4,8,15,16,37]},{"d":"2026-05-23","id":115126,"n":[6,15,16,24,38]},{"d":"2026-05-25","id":115127,"n":[5,6,12,36,37]},{"d":"2026-05-26","id":115128,"n":[2,7,11,14,37]},{"d":"2026-05-27","id":115129,"n":[2,3,18,19,21]},{"d":"2026-05-28","id":115130,"n":[6,9,12,19,31]},{"d":"2026-05-29","id":115131,"n":[12,15,20,34,35]},{"d":"2026-05-30","id":115132,"n":[2,3,4,13,39]},{"d":"2026-06-01","id":115133,"n":[5,14,19,20,28]},{"d":"2026-06-02","id":115134,"n":[7,12,22,26,30]},{"d":"2026-06-03","id":115135,"n":[2,8,17,25,38]},{"d":"2026-06-04","id":115136,"n":[2,8,24,29,35]},{"d":"2026-06-05","id":115137,"n":[7,21,26,27,31]},{"d":"2026-06-06","id":115138,"n":[13,27,30,37,38]},{"d":"2026-06-08","id":115139,"n":[8,14,17,18,28]},{"d":"2026-06-09","id":115140,"n":[10,17,20,25,28]},{"d":"2026-06-10","id":115141,"n":[1,4,32,35,39]},{"d":"2026-06-11","id":115142,"n":[8,15,20,29,31]},{"d":"2026-06-12","id":115143,"n":[6,8,18,29,31]},{"d":"2026-06-13","id":115144,"n":[4,5,6,34,36]},{"d":"2026-06-15","id":115145,"n":[12,16,24,28,36]},{"d":"2026-06-16","id":115146,"n":[5,17,23,25,29]},{"d":"2026-06-17","id":115147,"n":[8,10,15,16,37]},{"d":"2026-06-18","id":115148,"n":[9,20,27,28,30]},{"d":"2026-06-19","id":115149,"n":[1,5,7,13,25]},{"d":"2026-06-20","id":115150,"n":[4,11,24,25,31]},{"d":"2026-06-22","id":115151,"n":[1,7,28,29,34]},{"d":"2026-06-23","id":115152,"n":[2,14,25,29,36]},{"d":"2026-06-24","id":115153,"n":[3,17,21,32,33]},{"d":"2026-06-25","id":115154,"n":[6,13,21,29,34]},{"d":"2026-06-26","id":115155,"n":[8,10,14,26,36]},{"d":"2026-06-27","id":115156,"n":[4,14,21,31,32]},{"d":"2026-06-29","id":115157,"n":[11,15,30,34,36]},{"d":"2026-06-30","id":115158,"n":[3,11,23,26,37]},{"d":"2026-07-01","id":115159,"n":[1,3,12,14,34]},{"d":"2026-07-02","id":115160,"n":[1,6,8,13,30]},{"d":"2026-07-03","id":115161,"n":[7,11,31,36,37]},{"d":"2026-07-04","id":115162,"n":[2,10,15,31,37]},{"d":"2026-07-06","id":115163,"n":[1,10,12,14,38]},{"d":"2026-07-07","id":115164,"n":[9,21,24,27,34]},{"d":"2026-07-08","id":115165,"n":[1,11,23,30,34]},{"d":"2026-07-09","id":115166,"n":[18,22,28,35,37]},{"d":"2026-07-10","id":115167,"n":[5,13,15,21,26]},{"d":"2026-07-11","id":115168,"n":[10,25,27,35,38]},{"d":"2026-07-13","id":115169,"n":[3,4,5,34,35]},{"d":"2026-07-14","id":115170,"n":[1,6,13,15,37]},{"d":"2026-07-15","id":115171,"n":[6,16,19,21,30]},{"d":"2026-07-16","id":115172,"n":[13,25,28,30,31]},{"d":"2026-07-17","id":115173,"n":[10,12,28,29,35]},{"d":"2026-07-18","id":115174,"n":[18,29,33,34,37]},{"d":"2026-07-20","id":115175,"n":[10,12,13,20,24]},{"d":"2026-07-21","id":115176,"n":[12,19,27,37,39]},{"d":"2026-07-22","id":115177,"n":[3,14,19,21,31]},{"d":"2026-07-23","id":115178,"n":[12,14,19,25,26]},{"d":"2026-07-24","id":115179,"n":[5,17,27,29,36]},{"d":"2026-07-25","id":115180,"n":[8,12,16,23,39]},{"d":"2026-07-27","id":115181,"n":[7,16,19,24,32]},{"d":"2026-07-28","id":115182,"n":[5,8,13,23,31]},{"d":"2026-07-29","id":115183,"n":[5,14,32,33,36]},{"d":"2026-07-30","id":115184,"n":[4,7,8,16,38]},{"d":"2026-07-31","id":115185,"n":[1,9,12,25,26]},{"d":"2026-08-01","id":115186,"n":[6,11,18,22,29]},{"d":"2026-08-03","id":115187,"n":[7,21,23,28,35]},{"d":"2026-08-04","id":115188,"n":[9,32,35,37,39]},{"d":"2026-08-05","id":115189,"n":[2,4,22,25,29]},{"d":"2026-08-06","id":115190,"n":[3,9,16,24,35]},{"d":"2026-08-07","id":115191,"n":[6,11,12,13,19]},{"d":"2026-08-08","id":115192,"n":[5,11,24,31,32]},{"d":"2026-08-10","id":115193,"n":[1,7,16,23,35]},{"d":"2026-08-11","id":115194,"n":[7,17,19,23,30]},{"d":"2026-08-12","id":115195,"n":[7,12,17,20,32]},{"d":"2026-08-13","id":115196,"n":[5,11,12,17,18]},{"d":"2026-08-14","id":115197,"n":[7,19,21,25,34]},{"d":"2026-08-15","id":115198,"n":[12,14,21,35,37]},{"d":"2026-08-17","id":115199,"n":[19,22,27,28,38]},{"d":"2026-08-18","id":115200,"n":[5,6,10,28,39]},{"d":"2026-08-19","id":115201,"n":[2,6,7,32,38]},{"d":"2026-08-20","id":115202,"n":[4,14,27,32,34]},{"d":"2026-08-21","id":115203,"n":[11,12,18,20,29]},{"d":"2026-08-22","id":115204,"n":[9,10,29,30,34]},{"d":"2026-08-24","id":115205,"n":[9,10,19,23,26]},{"d":"2026-08-25","id":115206,"n":[8,21,23,30,35]},{"d":"2026-08-26","id":115207,"n":[13,19,23,35,38]},{"d":"2026-08-27","id":115208,"n":[2,3,7,25,33]},{"d":"2026-08-28","id":115209,"n":[2,4,9,12,36]},{"d":"2026-08-29","id":115210,"n":[3,6,17,23,33]},{"d":"2026-08-31","id":115211,"n":[5,10,12,33,39]},{"d":"2026-09-01","id":115212,"n":[2,4,22,30,38]},{"d":"2026-09-02","id":115213,"n":[7,8,13,16,18]},{"d":"2026-09-03","id":115214,"n":[18,19,22,23,34]},{"d":"2026-09-04","id":115215,"n":[2,4,15,17,24]},{"d":"2026-09-05","id":115216,"n":[3,8,10,28,38]},{"d":"2026-09-07","id":115217,"n":[19,25,26,31,35]},{"d":"2026-09-08","id":115218,"n":[3,7,25,29,30]},{"d":"2026-09-09","id":115219,"n":[5,6,8,28,29]},{"d":"2026-09-10","id":115220,"n":[4,14,30,35,38]},{"d":"2026-09-11","id":115221,"n":[12,15,23,25,27]},{"d":"2026-09-12","id":115222,"n":[6,17,24,25,30]},{"d":"2026-09-14","id":115223,"n":[1,15,32,34,39]},{"d":"2026-09-15","id":115224,"n":[4,12,23,26,31]},{"d":"2026-09-16","id":115225,"n":[7,8,12,13,19]},{"d":"2026-09-17","id":115226,"n":[2,8,11,12,34]},{"d":"2026-09-18","id":115227,"n":[2,3,6,24,34]},{"d":"2026-09-19","id":115228,"n":[2,17,27,29,35]},{"d":"2026-09-21","id":115229,"n":[4,20,22,30,38]},{"d":"2026-09-22","id":115230,"n":[8,13,20,31,34]},{"d":"2026-09-23","id":115231,"n":[8,10,14,16,30]},{"d":"2026-09-24","id":115232,"n":[5,8,18,19,30]},{"d":"2026-09-25","id":115233,"n":[6,15,20,30,33]},{"d":"2026-09-26","id":115234,"n":[17,18,30,34,39]},{"d":"2026-09-28","id":115235,"n":[13,19,21,27,32]},{"d":"2026-09-29","id":115236,"n":[6,13,17,26,28]},{"d":"2026-09-30","id":115237,"n":[2,7,9,14,33]},{"d":"2026-10-01","id":115238,"n":[1,3,16,28,38]},{"d":"2026-10-02","id":115239,"n":[13,24,30,34,38]},{"d":"2026-10-03","id":115240,"n":[5,28,29,33,38]},{"d":"2026-10-05","id":115241,"n":[2,5,8,16,31]},{"d":"2026-10-06","id":115242,"n":[14,25,26,29,33]},{"d":"2026-10-07","id":115243,"n":[5,11,14,18,19]},{"d":"2026-10-08","id":115244,"n":[3,7,15,17,30]},{"d":"2026-10-09","id":115245,"n":[20,23,25,27,31]},{"d":"2026-10-10","id":115246,"n":[14,21,23,32,34]},{"d":"2026-10-12","id":115247,"n":[6,16,24,36,39]},{"d":"2026-10-13","id":115248,"n":[2,3,9,20,30]},{"d":"2026-10-14","id":115249,"n":[1,9,13,19,25]},{"d":"2026-10-15","id":115250,"n":[14,15,26,32,34]},{"d":"2026-10-16","id":115251,"n":[9,23,24,25,32]},{"d":"2026-10-17","id":115252,"n":[10,20,26,32,39]},{"d":"2026-10-19","id":115253,"n":[4,12,16,22,36]},{"d":"2026-10-20","id":115254,"n":[1,15,30,36,38]},{"d":"2026-10-21","id":115255,"n":[4,8,15,18,28]},{"d":"2026-10-22","id":115256,"n":[3,8,14,23,28]},{"d":"2026-10-23","id":115257,"n":[3,7,14,17,27]},{"d":"2026-10-24","id":115258,"n":[1,17,24,27,35]},{"d":"2026-10-26","id":115259,"n":[13,15,19,28,35]},{"d":"2026-10-27","id":115260,"n":[2,6,15,27,28]},{"d":"2026-10-28","id":115261,"n":[6,11,13,19,35]},{"d":"2026-10-29","id":115262,"n":[2,11,14,21,22]},{"d":"2026-10-30","id":115263,"n":[9,11,12,31,37]},{"d":"2026-10-31","id":115264,"n":[2,5,17,28,37]},{"d":"2026-11-02","id":115265,"n":[29,31,33,35,38]},{"d":"2026-11-03","id":115266,"n":[5,10,30,32,34]},{"d":"2026-11-04","id":115267,"n":[2,8,18,33,39]},{"d":"2026-11-05","id":115268,"n":[20,28,32,36,37]},{"d":"2026-11-06","id":115269,"n":[14,20,23,26,29]},{"d":"2026-11-07","id":115270,"n":[10,21,24,32,34]},{"d":"2026-11-09","id":115271,"n":[7,9,28,30,33]},{"d":"2026-11-10","id":115272,"n":[1,19,24,29,34]},{"d":"2026-11-11","id":115273,"n":[14,21,29,30,32]},{"d":"2026-11-12","id":115274,"n":[2,9,30,37,38]},{"d":"2026-11-13","id":115275,"n":[8,11,17,38,39]},{"d":"2026-11-14","id":115276,"n":[3,6,20,30,32]},{"d":"2026-11-16","id":115277,"n":[11,21,22,35,37]},{"d":"2026-11-17","id":115278,"n":[5,17,26,32,38]},{"d":"2026-11-18","id":115279,"n":[20,22,27,35,39]},{"d":"2026-11-19","id":115280,"n":[2,10,23,24,37]},{"d":"2026-11-20","id":115281,"n":[3,5,7,11,20]},{"d":"2026-11-21","id":115282,"n":[7,19,20,28,32]},{"d":"2026-11-23","id":115283,"n":[4,7,22,30,34]},{"d":"2026-11-24","id":115284,"n":[15,19,23,24,39]},{"d":"2026-11-25","id":115285,"n":[6,12,29,32,34]},{"d":"2026-11-26","id":115286,"n":[12,13,14,21,36]},{"d":"2026-11-27","id":115287,"n":[8,21,28,35,39]},{"d":"2026-11-28","id":115288,"n":[4,12,17,28,34]},{"d":"2026-11-30","id":115289,"n":[15,29,31,32,36]},{"d":"2026-12-01","id":115290,"n":[12,13,16,28,35]},{"d":"2026-12-02","id":115291,"n":[17,19,30,38,39]},{"d":"2026-12-03","id":115292,"n":[20,22,27,33,39]},{"d":"2026-12-04","id":115293,"n":[8,9,26,32,38]},{"d":"2026-12-05","id":115294,"n":[1,17,18,22,39]},{"d":"2026-12-07","id":115295,"n":[9,19,31,33,38]},{"d":"2026-12-08","id":115296,"n":[5,14,21,23,30]},{"d":"2026-12-09","id":115297,"n":[10,11,12,25,26]},{"d":"2026-12-10","id":115298,"n":[2,14,30,32,39]},{"d":"2026-12-11","id":115299,"n":[28,29,31,36,37]},{"d":"2026-12-12","id":115300,"n":[12,16,30,32,33]},{"d":"2026-12-14","id":115301,"n":[2,5,10,25,39]},{"d":"2026-12-15","id":115302,"n":[4,9,11,14,29]},{"d":"2026-12-16","id":115303,"n":[27,30,34,38,39]},{"d":"2026-12-17","id":115304,"n":[6,8,17,29,33]},{"d":"2026-12-18","id":115305,"n":[3,6,9,16,21]},{"d":"2026-12-19","id":115306,"n":[11,20,28,35,39]},{"d":"2026-12-21","id":115307,"n":[19,20,23,24,26]},{"d":"2026-12-22","id":115308,"n":[6,7,22,36,38]},{"d":"2026-12-23","id":115309,"n":[12,16,32,36,37]},{"d":"2026-12-24","id":115310,"n":[7,14,15,16,26]},{"d":"2026-12-25","id":115311,"n":[4,6,19,34,36]}];
 const REF_DRAG = {"1":[4,8,13,14,15,19,30,32],"2":[5,8,9,11,32],"3":[1,7,27],"4":[8,12,15,16,23],"5":[2,20,25,30,33,29,39],"6":[1,8,29,35],"7":[1,8,9,19,20,28],"8":[1,3,16,17,20,25,26,31],"9":[1,6,11,17,22,25,34,35,38],"10":[7,18,30,39],"11":[2,32],"12":[2,7,8,17,30,33,36,38,39],"13":[9,12,16,31],"14":[8,9,12,25],"15":[12,24,31],"16":[1,5,18,24,25,28,30],"17":[20,27,30,31,32,33,35,38],"18":[10,30],"19":[2,8,9,12,21,25,30,34],"20":[1,10,21,22,37],"21":[9,38,31],"22":[12,17,35,38],"23":[7,20,24,25],"24":[9,12,19,23,30,34],"25":[12,39],"26":[1,7,10,34],"27":[1,2,6,7,17,22,23],"28":[7,14,19,29,33,34],"29":[2,5,6,10,12,16,18,30,32,33,34],"30":[8,15,18,19,23,25,32,33,39],"31":[14,18,25,28,30,34,35],"32":[12,16,26,31,34,36,37,23],"33":[1,18,36,39],"34":[15,16,24,31,32,36,39],"35":[5,12,22,23,35,37,38],"36":[3,8,16,23],"37":[38],"38":[5,8,20,22,30,33,37],"39":[12,20,30,31,32,33]};
 const STORAGE_KEY_DRAWS = 'mopen_539_draws_v211_311';
-const STORAGE_KEY_BETS = 'mopen_539_bets_v211';
+const STORAGE_KEY_BETS = 'mopen_539_bets_v217';
+const BASE_STICK_PRICE = 80;
+const CAR_UNIT_COST = 3000;
+const CAR_UNIT_WIN = 21200;
+const WIN_PAYOUT = { 2: 5300, 3: 57000, 4: 750000 };
+function getUnitPrice(k) { return BASE_STICK_PRICE; }
+function getEstWin(k) { return WIN_PAYOUT[k] || 0; }
 
 function loadDraws() {
   try {
@@ -272,12 +474,16 @@ function saveDraws() {
   localStorage.setItem(STORAGE_KEY_DRAWS, JSON.stringify(DRAWS));
   renderAll();
 }
-
 function parseNums(str) {
-  return (str.match(/\d+/g) || []).map(Number).filter(n => n >= 1 && n <= 39);
+  return (String(str || '').match(/\d+/g) || []).map(Number).filter(n => n >= 1 && n <= 39);
 }
-
 function fmt2(n) { return String(n).padStart(2, '0'); }
+function comb(n, k) {
+  if (k > n || k < 1) return 0;
+  let res = 1;
+  for (let i = 1; i <= k; i++) res = res * (n - i + 1) / i;
+  return Math.round(res);
+}
 
 function renderStatus() {
   const last = DRAWS[DRAWS.length - 1];
@@ -285,26 +491,28 @@ function renderStatus() {
     `目前共 ${DRAWS.length} 期｜最新：${last.id}（${last.d}）開出 ${last.n.map(fmt2).join(' ')}`;
 }
 
+// 嚴格以每週一至週日計算（UTC 日期避免時區偏移）
 function renderWeekStrip(selectedDateStr) {
-  const dt = new Date(selectedDateStr + 'T00:00:00');
-  const day = dt.getDay(); // 0=Sun..6=Sat
+  const parts = String(selectedDateStr || '2026-12-26').split('-').map(Number);
+  const dt = new Date(Date.UTC(parts[0], (parts[1]||1)-1, parts[2]||1));
+  const day = dt.getUTCDay(); // 0=Sun, 1=Mon..6=Sat
   const diffToMon = (day === 0 ? -6 : 1 - day);
   const mon = new Date(dt);
-  mon.setDate(dt.getDate() + diffToMon);
+  mon.setUTCDate(dt.getUTCDate() + diffToMon);
 
   const mapByDate = new Map(DRAWS.map(d => [d.d, d]));
   const names = ['一','二','三','四','五','六','日'];
   let html = '';
   for (let i = 0; i < 7; i++) {
     const cur = new Date(mon);
-    cur.setDate(mon.getDate() + i);
+    cur.setUTCDate(mon.getUTCDate() + i);
     const iso = cur.toISOString().slice(0,10);
     const rec = mapByDate.get(iso);
     const isSel = (iso === selectedDateStr);
     const numsText = rec
       ? rec.n.map(fmt2).join(' ')
-      : (i === 6 ? '週日休市' : '未開獎/無紀錄');
-    html += `<div class="day-box ${isSel ? 'today' : ''}">
+      : (i === 6 ? '週日休息' : '未開獎/無紀錄');
+    html += `<div class="day-box ${isSel ? 'today' : ''}" onclick="pickDate('${iso}')">
       <div><strong>${iso.slice(5)}</strong>（週${names[i]}）</div>
       <div class="muted" style="margin-top:4px">${numsText}</div>
     </div>`;
@@ -312,9 +520,13 @@ function renderWeekStrip(selectedDateStr) {
   document.getElementById('weekStrip').innerHTML = html;
 
   const wdLabel = ['週日','週一','週二','週三','週四','週五','週六'][day];
-  const dayTail = (day === 0) ? '休息' : `日子牌 ${fmt2(day)}`;
-  document.getElementById('dateInfo').textContent = `${selectedDateStr}（${wdLabel}）→ ${dayTail}`;
+  const dayCard = (day === 0) ? '週日休息' : `日子牌 ${fmt2(day)}`;
+  document.getElementById('dateInfo').textContent = `本週一～日 ${mon.toISOString().slice(5,10)}～${new Date(mon.getTime()+6*86400000).toISOString().slice(5,10)}｜${selectedDateStr}（${wdLabel}）→ ${dayCard}`;
 }
+window.pickDate = (iso) => {
+  document.getElementById('datePicker').value = iso;
+  renderWeekStrip(iso);
+};
 
 function computeTailStats(drawList, condNums) {
   const totalTr = Math.max(0, drawList.length - 1);
@@ -338,7 +550,6 @@ function computeTailStats(drawList, condNums) {
       nxtTails.forEach(t => condHit[t]++);
     }
   }
-
   const rows = [];
   for (let t = 0; t < 10; t++) {
     const baseRate = totalTr ? (baseHit[t] / totalTr * 100) : 0;
@@ -355,9 +566,9 @@ function computeTailStats(drawList, condNums) {
 function renderTailTable(rows) {
   let html = '<table><thead><tr><th>尾數</th><th>命中/樣本</th><th>機率</th><th>基準</th><th>建議號碼</th></tr></thead><tbody>';
   rows.forEach((r, idx) => {
-    const hi = idx < 3 ? ' class="hi"' : '';
+    const cls = idx < 3 ? 'teal' : '';
     html += `<tr>
-      <td><span class="pill${hi}">${r.t}尾</span></td>
+      <td><span class="pill ${cls}">${r.t}尾</span></td>
       <td>${r.condHit}/${r.condTr}</td>
       <td><strong>${r.condRate.toFixed(1)}%</strong></td>
       <td class="muted">${r.baseRate.toFixed(1)}%</td>
@@ -370,23 +581,53 @@ function renderTailTable(rows) {
 
 function renderWeight() {
   const nums = parseNums(document.getElementById('motherInput').value);
+  const dayCards = parseNums(document.getElementById('manualDayCards').value);
+  const khCards = parseNums(document.getElementById('kaohsiungCards').value);
   document.getElementById('motherEcho').textContent = `母號：${nums.map(fmt2).join(', ')}`;
 
-  let refHtml = '';
+  // 重疊加強提醒
+  const overlapDayKh = dayCards.filter(n => khCards.includes(n));
+  const overlapMotherDay = dayCards.filter(n => nums.includes(n));
+  const overlapMotherKh = khCards.filter(n => nums.includes(n));
+  const alerts = [];
+  if (overlapDayKh.length) alerts.push(`日子牌 × 高雄週牌重疊：${overlapDayKh.map(fmt2).join('、')}`);
+  if (overlapMotherDay.length) alerts.push(`母號 × 日子牌重疊：${overlapMotherDay.map(fmt2).join('、')}`);
+  if (overlapMotherKh.length) alerts.push(`母號 × 高雄週牌重疊：${overlapMotherKh.map(fmt2).join('、')}`);
+  document.getElementById('overlapAlert').innerHTML = alerts.length
+    ? `<div class="alert-overlap"><strong>重疊強提醒：</strong>${alerts.join(' ｜ ')}（系統已自動提高權重）</div>`
+    : '';
+
+  // 拖牌對照區 + 綜合評語
+  let refHtml = '<div class="grid-2">';
+  const tailCounter = Array(10).fill(0);
   nums.forEach(n => {
     const list = REF_DRAG[String(n)] || [];
-    refHtml += `<div style="margin-bottom:6px"><span class="pill hi">${fmt2(n)}</span> ${list.map(fmt2).join(' ') || '無參考'}</div>`;
+    list.forEach(x => tailCounter[x % 10]++);
+    const tails = [...new Set(list.map(x => x % 10))].sort((a,b)=>a-b);
+    refHtml += `<div class="ref-card">
+      <div class="num-head"><span class="pill hi">${fmt2(n)}</span><span class="muted">拖牌尾：${tails.join('、')}</span></div>
+      <div>${list.map(fmt2).join(' ') || '無參考'}</div>
+    </div>`;
   });
+  refHtml += '</div>';
   document.getElementById('refDragOut').innerHTML = refHtml || '無母號';
 
+  const hotTails = tailCounter.map((c,t)=>({t,c})).sort((a,b)=>b.c-a.c).slice(0,3).map(x=>`${x.t}尾`).join('、');
+  const overlapTotal = [...new Set([...overlapDayKh, ...overlapMotherDay, ...overlapMotherKh])];
+  document.getElementById('refSummaryOut').innerHTML =
+    `<strong>綜合評語：</strong>本期母號拖牌尾數以 <strong>${hotTails}</strong> 最集中` +
+    (overlapTotal.length ? `；重疊焦點碼 <strong>${overlapTotal.map(fmt2).join('、')}</strong> 建議優先納入主軸。` : '；目前週牌與母號無直接重疊，建議以雙權重 Top 5 搭配尾數分散。');
+
+  // 雙權重排行
   const recentSlice = DRAWS.slice(-30);
   const recentFreq = Array(40).fill(0);
   recentSlice.forEach(d => d.n.forEach(n => recentFreq[n]++));
 
   const score = Array(40).fill(0);
-  nums.forEach(n => {
-    (REF_DRAG[String(n)] || []).forEach(t => { score[t] += 3; });
-  });
+  nums.forEach(n => (REF_DRAG[String(n)] || []).forEach(t => score[t] += 3));
+  dayCards.forEach(n => score[n] += 3.5);
+  khCards.forEach(n => score[n] += 3.0);
+  overlapDayKh.forEach(n => score[n] += 4.0);
   for (let n = 1; n <= 39; n++) score[n] += recentFreq[n] * 0.6;
 
   const ranked = Array.from({length:39}, (_,i)=>i+1)
@@ -394,78 +635,395 @@ function renderWeight() {
     .slice(0, 12);
 
   document.getElementById('weightOut').innerHTML = ranked
-    .map((n,i) => `<span class="pill ${i<5?'hi':''}">#${i+1} ${fmt2(n)} (${score[n].toFixed(1)})</span>`)
+    .map((n,i) => {
+      const ov = overlapDayKh.includes(n) || overlapMotherDay.includes(n) || overlapMotherKh.includes(n);
+      return `<span class="pill ${ov?'amber':(i<5?'teal':'hi')}">#${i+1} ${fmt2(n)} (${score[n].toFixed(1)})${ov?'★':''}</span>`;
+    })
     .join(' ');
+
+  // 電腦自動挑選坐車號碼推薦專區（近五期 × 寶典 × 日子牌 × 高雄週牌）
+  const last5Draws = DRAWS.slice(-5);
+  const last5Set = new Set(last5Draws.flatMap(d => d.n));
+  const last5Drag = Array(40).fill(0);
+  last5Draws.forEach(d => d.n.forEach(n => (REF_DRAG[String(n)] || []).forEach(t => last5Drag[t]++)));
+
+  const carScore = Array(40).fill(0);
+  for (let n = 1; n <= 39; n++) {
+    carScore[n] = score[n] * 0.6 + last5Drag[n] * 2.5
+      + (dayCards.includes(n) ? 3.5 : 0)
+      + (khCards.includes(n) ? 3.0 : 0)
+      + (last5Set.has(n) ? 1.5 : 0);
+  }
+  const carPicks = Array.from({length:39}, (_,i)=>i+1)
+    .sort((a,b) => carScore[b] - carScore[a] || a - b)
+    .slice(0, 5);
+  const carUnitsEl = document.getElementById('carUnits');
+  const carWinEl = document.getElementById('carWin');
+  const carU = carUnitsEl ? Number(carUnitsEl.value) : 1;
+  const estCarWin = Math.round(CAR_UNIT_WIN * carU);
+  const carWin = carWinEl ? Number(carWinEl.value || 0) : estCarWin;
+  const carCost = Math.round(CAR_UNIT_COST * carU);
+  const carNet = carWin - carCost;
+
+  document.getElementById('carPickOut').innerHTML =
+    '最佳坐車號碼（5碼）：' + carPicks.map(n => `<span class="pill teal">${fmt2(n)}</span>`).join(' ') +
+    ' <span class="muted">（1 車 = 3,000 元、0.5 車 = 1,500 元、0.1 車 = 300 元）</span>';
+  document.getElementById('carPickCostOut').innerHTML = `
+    <table>
+      <thead><tr><th>坐車單位</th><th>成本</th><th>扣除成本前中獎金額</th><th>扣除成本後中獎金額</th></tr></thead>
+      <tbody><tr>
+        <td>${carU} 車</td>
+        <td>${carCost.toLocaleString()} 元</td>
+        <td>${carWin.toLocaleString()} 元</td>
+        <td><strong>${carNet >= 0 ? '+' : ''}${carNet.toLocaleString()} 元</strong></td>
+      </tr></tbody>
+    </table>`;
+  const carDayHit = carPicks.filter(n => dayCards.includes(n));
+  const carKhHit = carPicks.filter(n => khCards.includes(n));
+  const carDragHit = carPicks.filter(n => last5Drag[n] >= 2);
+  const carTails = [...new Set(carPicks.map(n => n%10))].join('、');
+  const carBox = document.getElementById('carPickComment');
+  carBox.style.display = 'block';
+  carBox.innerHTML =
+    `<strong>詳細坐車評語：</strong>以近 5 期（${last5Draws.map(d=>d.id).join('、')}）對照寶典拖牌、日子牌與高雄週牌綜合評選，` +
+    `主軸涵蓋 <strong>${carTails}</strong> 尾；其中寶典高頻拖牌 <strong>${carDragHit.map(fmt2).join('、') || '無'}</strong>、` +
+    `日子牌命中 <strong>${carDayHit.map(fmt2).join('、') || '無'}</strong>、高雄週牌命中 <strong>${carKhHit.map(fmt2).join('、') || '無'}</strong>，` +
+    `建議優先以重疊碼作為坐車主軸，其餘採 0.5 車分批控管。`;
 }
 
-function renderTails() {
-  const nums = parseNums(document.getElementById('tailInput').value);
-  const fullRows = computeTailStats(DRAWS, nums);
-  const recentRows = computeTailStats(DRAWS.slice(-31), nums);
-  document.getElementById('tailFullOut').innerHTML = renderTailTable(fullRows);
-  document.getElementById('tailRecentOut').innerHTML = renderTailTable(recentRows);
+function renderAutoPick() {
+  const last5Draws = DRAWS.slice(-5);
+  const last5Nums = last5Draws.flatMap(d => d.n);
+  const dayCards = parseNums(document.getElementById('manualDayCards').value);
+  const khCards = parseNums(document.getElementById('kaohsiungCards').value);
+  const dragCount = Array(40).fill(0);
+  last5Nums.forEach(n => (REF_DRAG[String(n)] || []).forEach(t => dragCount[t]++));
+
+  const crossScore = Array(40).fill(0);
+  for (let n = 1; n <= 39; n++) {
+    crossScore[n] = dragCount[n] * 2.5
+      + (dayCards.includes(n) ? 3.5 : 0)
+      + (khCards.includes(n) ? 3.0 : 0)
+      + (dayCards.includes(n) && khCards.includes(n) ? 4.0 : 0);
+  }
+  const picks = Array.from({length:39}, (_,i)=>i+1)
+    .filter(n => crossScore[n] > 0)
+    .sort((a,b) => crossScore[b] - crossScore[a] || a - b)
+    .slice(0, 6);
+  const hitDay = picks.filter(n => dayCards.includes(n));
+  const hitKh = picks.filter(n => khCards.includes(n));
+  const topTails = Array.from({length:10}, (_,t)=>({t,c:picks.filter(n=>n%10===t).length}))
+    .filter(x=>x.c>0).sort((a,b)=>b.c-a.c).slice(0,3).map(x=>`${x.t}尾`).join('、');
+
+  document.getElementById('autoPickOut').innerHTML =
+    '<div><strong>最佳拖牌（6碼）：</strong>' + picks.map(n => `<span class="pill teal">${fmt2(n)}</span>`).join(' ') + '</div>' +
+    `<div class="alert-overlap" style="margin-top:8px"><strong>詳細評語：</strong>對照近 5 期（${last5Draws.map(d=>d.id).join('、')}）寶典拖牌，` +
+    `日子牌對中 <strong>${hitDay.map(fmt2).join('、') || '無'}</strong>、高雄週牌對中 <strong>${hitKh.map(fmt2).join('、') || '無'}</strong>，` +
+    `尾數集中在 <strong>${topTails || '分散'}</strong>；建議雙重命中碼列為膽碼，其餘作為拖牌副選。</div>`;
+}
+
+function renderChipPicker() {
+  const selected = new Set(parseNums(document.getElementById('customPickInput').value).slice(0,8));
+  let html = '';
+  for (let n = 1; n <= 39; n++) {
+    html += `<span class="pick-chip ${selected.has(n)?'sel':''}" onclick="toggleChip(${n})">${fmt2(n)}</span>`;
+  }
+  document.getElementById('chipPicker').innerHTML = html;
+}
+window.toggleChip = (n) => {
+  const cur = Array.from(new Set(parseNums(document.getElementById('customPickInput').value)));
+  const idx = cur.indexOf(n);
+  if (idx >= 0) cur.splice(idx, 1);
+  else {
+    if (cur.length >= 8) { alert('手動自選專區最多 8 個號碼'); return; }
+    cur.push(n);
+  }
+  document.getElementById('customPickInput').value = cur.map(fmt2).join(' ');
+  renderChipPicker();
+  renderCustomPick();
+};
+
+function renderCustomPick() {
+  const motherNums = parseNums(document.getElementById('motherInput').value);
+  const motherSet = new Set(motherNums);
+  const dayCards = new Set(parseNums(document.getElementById('manualDayCards').value));
+  const khCards = new Set(parseNums(document.getElementById('kaohsiungCards').value));
+  const dragSet = new Set();
+  motherNums.forEach(n => (REF_DRAG[String(n)] || []).forEach(t => dragSet.add(t)));
+
+  const picks = Array.from(new Set(parseNums(document.getElementById('customPickInput').value))).slice(0,8);
+  const hits = picks.filter(n => motherSet.has(n));
+  const crossHits = picks.filter(n => dragSet.has(n) && (dayCards.has(n) || khCards.has(n)));
+  const tailMap = new Map();
+  picks.forEach(n => tailMap.set(n%10, (tailMap.get(n%10)||0)+1));
+  const dupTails = [...tailMap.entries()].filter(([,c])=>c>1).map(([t,c])=>`${t}尾(${c}碼)`);
+
+  document.getElementById('customPickOut').innerHTML =
+    `已選 <strong>${picks.length}/8</strong> 碼｜母號重疊：<strong>${hits.map(fmt2).join(' ') || '無'}</strong>｜同尾提醒：<strong>${dupTails.join('、') || '無'}</strong>`;
+
+  const box = document.getElementById('customPickComment');
+  box.style.display = 'block';
+  let comment = '';
+  if (picks.length === 0) {
+    comment = '尚未選號，建議先挑 4～6 碼再執行一鍵健檢。';
+  } else if (crossHits.length >= 2 && dupTails.length <= 1) {
+    comment = `健檢優良：交叉命中 <strong>${crossHits.map(fmt2).join('、')}</strong>，且尾數分布均衡，可作為連碰或立柱核心。`;
+  } else if (dupTails.length >= 2) {
+    comment = `健檢提醒：同尾偏多（${dupTails.join('、')}），容易出現互咬，建議改拆立柱或縮減支數。`;
+  } else {
+    comment = `健檢中性：交叉命中 ${crossHits.map(fmt2).join('、') || '較少'}，建議搭配 1～2 碼週牌或拖牌熱碼補強。`;
+  }
+  box.innerHTML = `<strong>一鍵健檢評語：</strong>${comment}`;
+}
+
+function renderCombo() {
+  const nums = Array.from(new Set(parseNums(document.getElementById('comboNums').value)));
+  const checkedKs = Array.from(document.querySelectorAll('.combo-k:checked')).map(el => Number(el.value));
+  const units = Number(document.getElementById('comboUnits').value);
+
+  const tailMap = new Map();
+  nums.forEach(n => {
+    const t = n % 10;
+    if (!tailMap.has(t)) tailMap.set(t, []);
+    tailMap.get(t).push(fmt2(n));
+  });
+  const dupTails = Array.from(tailMap.entries()).filter(([,arr]) => arr.length > 1);
+
+  if (!checkedKs.length) {
+    document.getElementById('comboOut').innerHTML = '<div class="muted">請至少勾選一種碰別（二星／三星／四星）。</div>';
+    return;
+  }
+
+  const autoEst = document.getElementById('comboAutoEst')?.checked ?? true;
+  const winOverride = Number(document.getElementById('comboWin')?.value || 0);
+  let totalCombos = 0, totalSticks = 0, totalCost = 0, totalEstWin = 0;
+  const rows = checkedKs.map(k => {
+    const pricePerStick = BASE_STICK_PRICE;
+    const combos = comb(nums.length, k);
+    const sticks = +(combos * units).toFixed(2);
+    const cost = Math.round(sticks * pricePerStick);
+    const estWin = Math.round(sticks * getEstWin(k));
+    totalCombos += combos;
+    totalSticks = +(totalSticks + sticks).toFixed(2);
+    totalCost += cost;
+    totalEstWin += estWin;
+    const label = k===2?'二星':(k===3?'三星':'四星');
+    const rowWin = autoEst ? estWin : winOverride;
+    const netRow = rowWin - cost;
+    return `<tr>
+      <td>${label}連碰 (支平算80元/支・預估${getEstWin(k).toLocaleString()}/支)</td>
+      <td>${combos} 碰</td>
+      <td>${sticks} 支</td>
+      <td>${cost.toLocaleString()} 元</td>
+      <td>${rowWin.toLocaleString()} 元 / <strong>${netRow >= 0 ? '+' : ''}${netRow.toLocaleString()} 元</strong></td>
+    </tr>`;
+  }).join('');
+  const totalWinShow = autoEst ? totalEstWin : winOverride;
+  const totalNet = totalWinShow - totalCost;
+
+  document.getElementById('comboOut').innerHTML = `
+    <div class="kpi-row">
+      <div class="kpi"><div class="lbl">有效號碼</div><div class="val">${nums.length} 碼</div></div>
+      <div class="kpi"><div class="lbl">合計碰數</div><div class="val">${totalCombos} 碰</div></div>
+      <div class="kpi"><div class="lbl">總支數</div><div class="val">${totalSticks} 支</div></div>
+      <div class="kpi"><div class="lbl">總成本</div><div class="val">${totalCost.toLocaleString()} 元</div></div>
+      <div class="kpi"><div class="lbl">扣成本前 / 後</div><div class="val">${totalWinShow.toLocaleString()} / ${totalNet >= 0 ? '+' : ''}${totalNet.toLocaleString()}</div></div>
+    </div>
+    <table style="margin-top:10px"><thead><tr><th>碰別</th><th>碰數</th><th>支數</th><th>成本</th><th>扣除成本前 / 後中獎金額</th></tr></thead><tbody>${rows}</tbody></table>
+    <div class="muted" style="margin-top:8px">
+      重疊號／同尾參考：${dupTails.length ? dupTails.map(([t,arr]) => `${t}尾(${arr.join('、')})`).join(' / ') : '無同尾重疊'}
+    </div>`;
+}
+
+function calcPillarCombos(cols, k) {
+  let combos = 0;
+  if (k === 2) {
+    for (let i = 0; i < cols.length; i++)
+      for (let j = i+1; j < cols.length; j++)
+        combos += cols[i].length * cols[j].length;
+  } else if (k === 3) {
+    for (let i = 0; i < cols.length; i++)
+      for (let j = i+1; j < cols.length; j++)
+        for (let m = j+1; m < cols.length; m++)
+          combos += cols[i].length * cols[j].length * cols[m].length;
+  } else if (k === 4) {
+    for (let i = 0; i < cols.length; i++)
+      for (let j = i+1; j < cols.length; j++)
+        for (let m = j+1; m < cols.length; m++)
+          for (let q = m+1; q < cols.length; q++)
+            combos += cols[i].length * cols[j].length * cols[m].length * cols[q].length;
+  }
+  return combos;
+}
+
+function renderPillar() {
+  const cols = document.getElementById('pillarInput').value.trim().split(/\n+/)
+    .map(line => Array.from(new Set(parseNums(line)))).filter(arr => arr.length > 0);
+  const checkedKs = Array.from(document.querySelectorAll('.pillar-k:checked')).map(el => Number(el.value));
+  const units = Number(document.getElementById('pillarUnits').value);
+
+  if (!checkedKs.length) {
+    document.getElementById('pillarOut').innerHTML = '<div class="muted">請至少勾選一種碰別（二星／三星／四星）。</div>';
+    return;
+  }
+
+  let totalCombos = 0, totalSticks = 0, totalCost = 0;
+  const perK = checkedKs.map(k => {
+    const combos = calcPillarCombos(cols, k);
+    const price = getUnitPrice(k);
+    const sticks = +(combos * units).toFixed(2);
+    const cost = Math.round(sticks * price);
+    totalCombos += combos;
+    totalSticks = +(totalSticks + sticks).toFixed(2);
+    totalCost += cost;
+    return { k, combos, price, sticks, cost };
+  });
+
+  const autoEst = document.getElementById('pillarAutoEst')?.checked ?? true;
+  const winOverride = Number(document.getElementById('pillarWin')?.value || 0);
+  let totalEstWin = 0;
+  perK.forEach(item => { totalEstWin += Math.round(item.sticks * getEstWin(item.k)); });
+  const tiers = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1];
+  const rows = tiers.map(u => {
+    let st = 0, cs = 0, ew = 0;
+    perK.forEach(item => {
+      const s = item.combos * u;
+      st += s;
+      cs += Math.round(s * BASE_STICK_PRICE);
+      ew += Math.round(s * getEstWin(item.k));
+    });
+    const tierWin = autoEst ? ew : winOverride;
+    const netTier = tierWin - cs;
+    const mark = (u === units) ? ' <strong>(目前)</strong>' : '';
+    return `<tr><td>${u} 支${mark}</td><td>${(+st.toFixed(2))} 支</td><td>${cs.toLocaleString()} 元</td><td>${tierWin.toLocaleString()} 元 / <strong>${netTier >= 0 ? '+' : ''}${netTier.toLocaleString()} 元</strong></td></tr>`;
+  }).join('');
+
+  const detailStr = perK.map(x => `${x.k===2?'二星':x.k===3?'三星':'四星'}:${x.combos}碰(80元/支)`).join('、');
+  const totalWinShow = autoEst ? totalEstWin : winOverride;
+  const totalNet = totalWinShow - totalCost;
+
+  document.getElementById('pillarOut').innerHTML = `
+    <div class="kpi-row">
+      <div class="kpi"><div class="lbl">柱數</div><div class="val">${cols.length} 柱</div></div>
+      <div class="kpi"><div class="lbl">立柱碰數</div><div class="val">${totalCombos} 碰</div></div>
+      <div class="kpi"><div class="lbl">總支數</div><div class="val">${totalSticks} 支</div></div>
+      <div class="kpi"><div class="lbl">總成本</div><div class="val">${totalCost.toLocaleString()} 元</div></div>
+      <div class="kpi"><div class="lbl">扣成本前 / 後</div><div class="val">${totalWinShow.toLocaleString()} / ${totalNet >= 0 ? '+' : ''}${totalNet.toLocaleString()}</div></div>
+    </div>
+    <div class="muted" style="margin-top:6px">碰數明細：${detailStr}｜成本說明：支平算（80元/支）基準，總成本 = 各碰別碰數 × 單位支數 × 80。</div>
+    <table style="margin-top:10px"><thead><tr><th>支數檔位</th><th>總支數</th><th>參考成本</th><th>扣除成本前 / 後中獎金額</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 
 function renderHotCold() {
+  const sortMode = document.getElementById('hcSort').value;
   const freq = Array(40).fill(0);
   const lastSeen = Array(40).fill(DRAWS.length);
-  DRAWS.forEach((d, idx) => {
-    d.n.forEach(n => { freq[n]++; lastSeen[n] = DRAWS.length - 1 - idx; });
-  });
-  const rows = Array.from({length:39}, (_,i)=>i+1)
-    .map(n => ({ n, freq: freq[n], gap: lastSeen[n] }))
-    .sort((a,b) => b.freq - a.freq || a.gap - b.gap);
-  document.getElementById('hotColdOut').innerHTML =
-    '<table><thead><tr><th>號碼</th><th>全期次數</th><th>遺漏期數</th></tr></thead><tbody>' +
-    rows.slice(0,15).map(r => `<tr><td>${fmt2(r.n)}</td><td>${r.freq}</td><td>${r.gap}</td></tr>`).join('') +
-    '</tbody></table>';
+  DRAWS.forEach((d, idx) => d.n.forEach(n => { freq[n]++; lastSeen[n] = DRAWS.length - 1 - idx; }));
+  const list = Array.from({length:39}, (_,i)=>i+1).map(n => ({ n, freq: freq[n], gap: lastSeen[n] }));
+  if (sortMode === 'freq') list.sort((a,b) => b.freq - a.freq || a.gap - b.gap);
+  else if (sortMode === 'gap') list.sort((a,b) => b.gap - a.gap || b.freq - a.freq);
+
+  const avg = list.reduce((s,x)=>s+x.freq,0) / 39;
+  document.getElementById('hotColdOut').innerHTML = '<div class="ball-grid">' + list.map(r => {
+    const cls = r.freq >= avg + 6 ? 'hot' : (r.gap >= 8 ? 'cold' : '');
+    return `<div class="ball-tile ${cls}">
+      <div><strong>${fmt2(r.n)}</strong> <span class="muted">(${r.n%10}尾)</span></div>
+      <div>開出：<strong>${r.freq}</strong> 次</div>
+      <div class="muted">遺漏：${r.gap} 期</div>
+    </div>`;
+  }).join('') + '</div>';
+}
+
+function renderHistoryTable() {
+  const slice = DRAWS.slice(-25).reverse();
+  const rows = slice.map(d => `<tr><td>${d.id}</td><td>${d.d}</td><td>${d.n.map(n=>`<span class="pill hi">${fmt2(n)}</span>`).join(' ')}</td></tr>`).join('');
+  document.getElementById('historyTableOut').innerHTML =
+    `<table><thead><tr><th>期別</th><th>日期</th><th>開獎號碼</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 
 function renderBacktest() {
+  const rows = [];
   let hit = 0, total = 0;
   for (let i = Math.max(1, DRAWS.length - 30); i < DRAWS.length - 1; i++) {
-    const rows = computeTailStats(DRAWS.slice(0, i+1), DRAWS[i].n).slice(0, 5);
-    const topTails = new Set(rows.map(r => r.t));
-    const nxtTails = new Set(DRAWS[i+1].n.map(n => n % 10));
-    if ([...topTails].some(t => nxtTails.has(t))) hit++;
+    const topTails = new Set(computeTailStats(DRAWS.slice(0, i+1), DRAWS[i].n).slice(0, 5).map(r => r.t));
+    const nxt = DRAWS[i+1];
+    const nxtTails = new Set(nxt.n.map(n => n % 10));
+    const matched = [...topTails].filter(t => nxtTails.has(t));
+    if (matched.length) hit++;
     total++;
+    const badge = matched.length ? `<span class="pill teal">中 ${matched.join('、')}尾</span>` : '<span class="muted">未中</span>';
+    rows.unshift(`<tr>
+      <td>${DRAWS[i].id} → ${nxt.id}（${nxt.d}）</td>
+      <td>${[...topTails].map(t=>t+'尾').join('、')}</td>
+      <td>${nxt.n.map(fmt2).join(' ')}</td>
+      <td>${badge}</td>
+    </tr>`);
   }
-  document.getElementById('backtestOut').innerHTML =
-    `近 ${total} 期拖尾 Top 5 尾數至少中 1 尾：<strong>${hit}/${total}（${(total?hit/total*100:0).toFixed(1)}%）</strong>`;
+  document.getElementById('backtestOut').innerHTML = `
+    <div class="kpi-row" style="margin-bottom:10px">
+      <div class="kpi"><div class="lbl">回測期數</div><div class="val">${total} 期</div></div>
+      <div class="kpi"><div class="lbl">命中期數</div><div class="val">${hit} 期</div></div>
+      <div class="kpi"><div class="lbl">命中率</div><div class="val">${(total?hit/total*100:0).toFixed(1)}%</div></div>
+    </div>
+    <table><thead><tr><th>期別轉移</th><th>預測 Top 5 尾</th><th>實際開出</th><th>結果</th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
 }
 
 function renderBets() {
   let cost = 0, win = 0;
   const rows = BETS.map((b, idx) => {
-    cost += Number(b.cost || 0);
-    win += Number(b.win || 0);
-    return `<tr><td>${b.desc}</td><td>${b.cost}</td><td>${b.win}</td><td><button class="secondary" onclick="delBet(${idx})">刪</button></td></tr>`;
+    const c = Number(b.cost || 0);
+    const hit = Boolean(b.hit);
+    const w = hit ? Number(b.win || 0) : 0;
+    const net = w - c;
+    cost += c; win += w;
+    return `<tr>
+      <td>${b.nums || '-'}</td>
+      <td><span class="pill">${b.type}</span></td>
+      <td>${String(b.type||'').startsWith('坐車')?'1':b.count} 碰 × ${b.unitsLabel}</td>
+      <td>${c.toLocaleString()} 元</td>
+      <td>${hit ? `<span class="pill teal">中獎 ${w.toLocaleString()} 元</span>` : '<span class="muted">未中</span>'}</td>
+      <td><strong>${net >= 0 ? '+' : ''}${net.toLocaleString()} 元</strong></td>
+      <td><button class="secondary" onclick="toggleBetHit(${idx})">切換中獎</button> <button class="secondary" onclick="delBet(${idx})">刪</button></td>
+    </tr>`;
   }).join('');
-  document.getElementById('betOut').innerHTML =
-    `<div style="margin-bottom:8px">總成本：${cost} 元｜總派彩：${win} 元｜淨損益：<strong>${win-cost} 元</strong></div>` +
-    `<table><thead><tr><th>描述</th><th>成本</th><th>派彩</th><th>操作</th></tr></thead><tbody>${rows}</tbody></table>`;
+  document.getElementById('betOut').innerHTML = `
+    <div class="kpi-row" style="margin-bottom:10px">
+      <div class="kpi"><div class="lbl">總成本</div><div class="val">${cost.toLocaleString()} 元</div></div>
+      <div class="kpi"><div class="lbl">中獎金額</div><div class="val">${win.toLocaleString()} 元</div></div>
+      <div class="kpi"><div class="lbl">淨損益</div><div class="val">${(win-cost) >= 0 ? '+' : ''}${(win-cost).toLocaleString()} 元</div></div>
+    </div>
+    <table><thead><tr><th>號碼</th><th>類型</th><th>碰數×單位</th><th>成本</th><th>有無中獎/金額</th><th>淨損益</th><th>操作</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
+window.toggleBetHit = (i) => {
+  if (!BETS[i]) return;
+  BETS[i].hit = !BETS[i].hit;
+  localStorage.setItem(STORAGE_KEY_BETS, JSON.stringify(BETS));
+  renderBets();
+};
 window.delBet = (i) => { BETS.splice(i,1); localStorage.setItem(STORAGE_KEY_BETS, JSON.stringify(BETS)); renderBets(); };
 
-function comb(n, k) {
-  if (k > n) return 0;
-  let res = 1;
-  for (let i = 1; i <= k; i++) res = res * (n - i + 1) / i;
-  return Math.round(res);
+function renderTails() {
+  const nums = parseNums(document.getElementById('tailInput').value);
+  document.getElementById('tailFullOut').innerHTML = renderTailTable(computeTailStats(DRAWS, nums));
+  document.getElementById('tailRecentOut').innerHTML = renderTailTable(computeTailStats(DRAWS.slice(-31), nums));
 }
 
 function renderAll() {
   renderStatus();
-  const last = DRAWS[DRAWS.length - 1];
   renderWeekStrip(document.getElementById('datePicker').value);
   renderWeight();
-  renderTails();
+  renderAutoPick();
+  renderChipPicker();
+  renderCustomPick();
+  renderCombo();
+  renderPillar();
   renderHotCold();
+  renderHistoryTable();
   renderBacktest();
   renderBets();
+  renderTails();
 }
 
-// Events
 document.getElementById('tabBar').addEventListener('click', (e) => {
   const btn = e.target.closest('.tab-btn');
   if (!btn) return;
@@ -476,12 +1034,49 @@ document.getElementById('tabBar').addEventListener('click', (e) => {
 });
 
 document.getElementById('datePicker').addEventListener('change', (e) => renderWeekStrip(e.target.value));
+document.getElementById('manualDayCards').addEventListener('input', renderWeight);
+document.getElementById('kaohsiungCards').addEventListener('input', renderWeight);
 document.getElementById('btnUseLatest').addEventListener('click', () => {
   const last = DRAWS[DRAWS.length - 1];
   document.getElementById('motherInput').value = last.n.map(fmt2).join(' ');
-  renderWeight();
+  renderWeight(); renderAutoPick(); renderCustomPick();
 });
 document.getElementById('btnCalcWeight').addEventListener('click', renderWeight);
+document.getElementById('btnAutoPick').addEventListener('click', renderAutoPick);
+document.getElementById('customPickInput').addEventListener('input', () => { renderChipPicker(); renderCustomPick(); });
+document.getElementById('btnCheckCustom').addEventListener('click', renderCustomPick);
+document.getElementById('btnClearCustom').addEventListener('click', () => {
+  document.getElementById('customPickInput').value = '';
+  renderChipPicker(); renderCustomPick();
+});
+document.getElementById('btnSyncCombo').addEventListener('click', () => {
+  document.getElementById('comboNums').value = document.getElementById('customPickInput').value;
+  renderCombo();
+  document.querySelector('[data-tab="t2"]').click();
+});
+
+document.getElementById('btnCombo').addEventListener('click', renderCombo);
+document.querySelectorAll('.combo-k').forEach(el => el.addEventListener('change', renderCombo));
+document.getElementById('comboUnits').addEventListener('change', renderCombo);
+document.getElementById('comboWin').addEventListener('input', renderCombo);
+document.getElementById('comboAutoEst').addEventListener('change', renderCombo);
+document.getElementById('btnPillar').addEventListener('click', renderPillar);
+document.querySelectorAll('.pillar-k').forEach(el => el.addEventListener('change', renderPillar));
+document.getElementById('pillarUnits').addEventListener('change', renderPillar);
+document.getElementById('pillarWin').addEventListener('input', renderPillar);
+document.getElementById('pillarAutoEst').addEventListener('change', renderPillar);
+document.getElementById('carUnits').addEventListener('change', () => {
+  const u = Number(document.getElementById('carUnits').value || 1);
+  document.getElementById('carWin').value = Math.round(CAR_UNIT_WIN * u);
+  renderWeight();
+});
+document.getElementById('btnEstCarWin').addEventListener('click', () => {
+  const u = Number(document.getElementById('carUnits').value || 1);
+  document.getElementById('carWin').value = Math.round(CAR_UNIT_WIN * u);
+  renderWeight();
+});
+document.getElementById('carWin').addEventListener('input', renderWeight);
+document.getElementById('hcSort').addEventListener('change', renderHotCold);
 
 document.getElementById('btnTailLatest').addEventListener('click', () => {
   const last = DRAWS[DRAWS.length - 1];
@@ -489,23 +1084,6 @@ document.getElementById('btnTailLatest').addEventListener('click', () => {
   renderTails();
 });
 document.getElementById('btnTailCalc').addEventListener('click', renderTails);
-
-document.getElementById('btnCombo').addEventListener('click', () => {
-  const nums = parseNums(document.getElementById('comboNums').value);
-  const k = Number(document.getElementById('comboK').value);
-  const c = comb(nums.length, k);
-  document.getElementById('comboOut').innerHTML = `共 <strong>${c}</strong> 碰｜參考成本（80元/支）：<strong>${c*80} 元</strong>`;
-});
-
-document.getElementById('btnPillar').addEventListener('click', () => {
-  const cols = document.getElementById('pillarInput').value.trim().split(/\n+/)
-    .map(line => parseNums(line)).filter(arr => arr.length > 0);
-  let pairs = 0;
-  for (let i = 0; i < cols.length; i++)
-    for (let j = i+1; j < cols.length; j++)
-      pairs += cols[i].length * cols[j].length;
-  document.getElementById('pillarOut').innerHTML = `共 ${cols.length} 柱｜二星立柱共 <strong>${pairs}</strong> 組（參考 ${pairs*80} 元）`;
-});
 
 document.getElementById('btnAddDraw').addEventListener('click', () => {
   const id = Number(document.getElementById('newId').value);
@@ -540,9 +1118,7 @@ document.getElementById('importFile').addEventListener('change', (e) => {
       DRAWS = Array.from(map.values()).sort((a,b) => Number(a.id) - Number(b.id));
       saveDraws();
       document.getElementById('ioMsg').textContent = `匯入完成，目前共 ${DRAWS.length} 期`;
-    } catch (err) {
-      alert('匯入失敗：' + err.message);
-    }
+    } catch (err) { alert('匯入失敗：' + err.message); }
   };
   reader.readAsText(f);
 });
@@ -555,15 +1131,50 @@ document.getElementById('btnReset311').addEventListener('click', () => {
 });
 
 document.getElementById('btnAddBet').addEventListener('click', () => {
-  const desc = document.getElementById('betDesc').value.trim() || '未命名';
-  const cost = Number(document.getElementById('betCost').value || 0);
-  const win = Number(document.getElementById('betWin').value || 0);
-  BETS.push({desc, cost, win});
+  const rawNums = document.getElementById('betNums').value.trim();
+  const parsedNums = Array.from(new Set(parseNums(rawNums)));
+  const nums = parsedNums.map(fmt2).join(' ') || '未填碼';
+  const type = document.getElementById('betType').value;
+  const checkedKs = Array.from(document.querySelectorAll('.bet-k:checked')).map(el => Number(el.value));
+  const ks = checkedKs.length ? checkedKs : [2];
+  const comboU = Number(document.getElementById('betComboUnits').value || 1);
+  const pillarU = Number(document.getElementById('betPillarUnits').value || 1);
+  const carU = Number(document.getElementById('betCarUnits').value || 1);
+  const hitChecked = document.getElementById('betHit').checked;
+  const winInput = Number(document.getElementById('betWinAmt').value || 0);
+
+  let cost = 0;
+  let count = 1;
+  let unitsLabel = '';
+  let estWin = 0;
+
+  if (type === '坐車') {
+    cost = Math.round(CAR_UNIT_COST * carU);
+    unitsLabel = `${carU} 車`;
+    estWin = Math.round(CAR_UNIT_WIN * carU);
+    count = 1;
+  } else if (type === '立柱') {
+    const cols = rawNums.split(/\n+/).map(line => Array.from(new Set(parseNums(line)))).filter(arr => arr.length > 0);
+    unitsLabel = `${pillarU} 支`;
+    const combosByK = ks.map(k => ({ k, combos: cols.length >= 2 ? calcPillarCombos(cols, k) : 1 }));
+    count = combosByK.reduce((s, x) => s + x.combos, 0) || 1;
+    cost = combosByK.reduce((s, x) => s + Math.round(x.combos * pillarU * getUnitPrice(x.k)), 0);
+    estWin = combosByK.reduce((s, x) => s + Math.round(x.combos * pillarU * getEstWin(x.k)), 0);
+  } else {
+    unitsLabel = `${comboU} 支`;
+    const combosByK = ks.map(k => ({ k, combos: parsedNums.length >= k ? comb(parsedNums.length, k) : 1 }));
+    count = combosByK.reduce((s, x) => s + x.combos, 0) || 1;
+    cost = combosByK.reduce((s, x) => s + Math.round(x.combos * comboU * getUnitPrice(x.k)), 0);
+    estWin = combosByK.reduce((s, x) => s + Math.round(x.combos * comboU * getEstWin(x.k)), 0);
+  }
+
+  const win = hitChecked ? (winInput > 0 ? winInput : estWin) : 0;
+  const kLabel = ks.map(k => k===2?'二星':k===3?'三星':'四星').join('+');
+  BETS.push({nums, type: `${type}(${kLabel})`, count, unitsLabel, cost, hit: hitChecked, win});
   localStorage.setItem(STORAGE_KEY_BETS, JSON.stringify(BETS));
   renderBets();
 });
 
-// Init with latest draw pre-filled
 const latestDraw = DRAWS[DRAWS.length - 1];
 document.getElementById('motherInput').value = latestDraw.n.map(fmt2).join(' ');
 document.getElementById('tailInput').value = latestDraw.n.map(fmt2).join(' ');
