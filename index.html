@@ -165,7 +165,7 @@
     <div class="card teal">
       <h2>日子牌日期點選（週一～週六開獎、週日休息）</h2>
       <div class="row">
-        <label>選擇日期：<input type="date" id="datePicker" value="2026-12-26"></label>
+        <label>選擇日期：<input type="date" id="datePicker"></label>
         <span class="pill teal" id="dateInfo"></span>
         <label>本週日子牌：<input type="text" id="manualDayCards" value="22 24 26" style="width:140px" placeholder="如 22 24 26"></label>
         <button class="secondary" type="button" id="btnApplyDayCards">鍵入</button>
@@ -331,7 +331,7 @@
       <h2>新增單期開獎 &amp; 備份還原</h2>
       <div class="row">
         <input type="number" id="newId" placeholder="期別 115312" style="width:130px">
-        <input type="date" id="newDate" value="2026-12-26">
+        <input type="date" id="newDate">
         <input type="text" id="newNums" placeholder="5碼 如 01 05 12 23 34" style="width:220px">
         <button class="ok" id="btnAddDraw">加入並存檔</button>
       </div>
@@ -514,7 +514,7 @@ function renderStatus() {
 
 // 嚴格以每週一至週日計算（UTC 日期避免時區偏移）
 function renderWeekStrip(selectedDateStr) {
-  const parts = String(selectedDateStr || '2026-12-26').split('-').map(Number);
+  const parts = String(selectedDateStr || getTodayIso()).split('-').map(Number);
   const dt = new Date(Date.UTC(parts[0], (parts[1]||1)-1, parts[2]||1));
   const day = dt.getUTCDay(); // 0=Sun, 1=Mon..6=Sat
   const diffToMon = (day === 0 ? -6 : 1 - day);
@@ -1260,6 +1260,19 @@ document.getElementById('btnAddPillarBet').addEventListener('click', () => {
   localStorage.setItem(STORAGE_KEY_PILLAR_BETS, JSON.stringify(PILLAR_BETS));
   renderPillarBets();
 });
+function getTodayIso() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+const todayIso = getTodayIso();
+const datePickerEl = document.getElementById('datePicker');
+if (datePickerEl) datePickerEl.value = todayIso;
+const newDateEl = document.getElementById('newDate');
+if (newDateEl) newDateEl.value = todayIso;
+
 const latestDraw = DRAWS[DRAWS.length - 1];
 document.getElementById('motherInput').value = latestDraw.n.map(fmt2).join(' ');
 document.getElementById('tailInput').value = latestDraw.n.map(fmt2).join(' ');
