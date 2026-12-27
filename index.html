@@ -168,7 +168,9 @@
         <label>選擇日期：<input type="date" id="datePicker" value="2026-12-26"></label>
         <span class="pill teal" id="dateInfo"></span>
         <label>本週日子牌：<input type="text" id="manualDayCards" value="22 24 26" style="width:140px" placeholder="如 22 24 26"></label>
+        <button class="secondary" type="button" id="btnApplyDayCards">鍵入</button>
         <label>高雄週牌：<input type="text" id="kaohsiungCards" value="04 18 27" style="width:140px" placeholder="如 04 18 27"></label>
+        <button class="secondary" type="button" id="btnApplyKhCards">鍵入</button>
         <button class="secondary" id="btnUseLatest">帶入最新期母號</button>
       </div>
       <div class="grid-7" id="weekStrip"></div>
@@ -360,12 +362,11 @@
   <!-- 7. 下注紀錄&損益 -->
   <section class="panel-tab" id="t7">
     <div class="card emerald">
-      <h2>下注紀錄 &amp; 損益（手動輸入號碼＋下注單位＋有無中獎及金額）</h2>
+      <h2>下注紀錄 &amp; 損益（連碰／坐車・手動輸入號碼＋下注單位＋有無中獎及金額）</h2>
       <div class="row">
         <input type="text" id="betNums" placeholder="號碼（如 04 06 19 或 04）" style="width:200px">
         <select id="betType">
           <option value="連碰">連碰</option>
-          <option value="立柱">立柱</option>
           <option value="坐車">坐車</option>
         </select>
         <span class="row" style="gap:6px">
@@ -374,18 +375,6 @@
           <label><input type="checkbox" class="bet-k" value="4"> 四星</label>
         </span>
         <label>連碰下注單位：<select id="betComboUnits">
-          <option value="0.1">0.1 支</option>
-          <option value="0.2">0.2 支</option>
-          <option value="0.3">0.3 支</option>
-          <option value="0.4">0.4 支</option>
-          <option value="0.5">0.5 支</option>
-          <option value="0.6">0.6 支</option>
-          <option value="0.7">0.7 支</option>
-          <option value="0.8">0.8 支</option>
-          <option value="0.9">0.9 支</option>
-          <option value="1" selected>1 支</option>
-        </select></label>
-        <label>立柱下注單位：<select id="betPillarUnits">
           <option value="0.1">0.1 支</option>
           <option value="0.2">0.2 支</option>
           <option value="0.3">0.3 支</option>
@@ -414,6 +403,36 @@
         <button class="ok" id="btnAddBet">新增紀錄</button>
       </div>
       <div id="betOut" style="margin-top:12px"></div>
+    </div>
+
+    <div class="card violet">
+      <h2>立柱獨立下注紀錄 &amp; 損益（每行一柱・獨立計算碰數、成本與損益）</h2>
+      <div class="row" style="align-items:flex-start">
+        <textarea id="pillarBetCols" rows="3" placeholder="每行一柱，例如：&#10;04,14,24&#10;06,16,26&#10;19,29,39" style="width:240px"></textarea>
+        <div class="row">
+          <span class="row" style="gap:6px">
+            <label><input type="checkbox" class="pillar-bet-k" value="2" checked> 二星</label>
+            <label><input type="checkbox" class="pillar-bet-k" value="3"> 三星</label>
+            <label><input type="checkbox" class="pillar-bet-k" value="4"> 四星</label>
+          </span>
+          <label>立柱下注單位：<select id="betPillarUnits">
+            <option value="0.1">0.1 支</option>
+            <option value="0.2">0.2 支</option>
+            <option value="0.3">0.3 支</option>
+            <option value="0.4">0.4 支</option>
+            <option value="0.5">0.5 支</option>
+            <option value="0.6">0.6 支</option>
+            <option value="0.7">0.7 支</option>
+            <option value="0.8">0.8 支</option>
+            <option value="0.9">0.9 支</option>
+            <option value="1" selected>1 支</option>
+          </select></label>
+          <label><input type="checkbox" id="pillarBetHit"> 有中獎</label>
+          <input type="number" id="pillarBetWinAmt" placeholder="中獎金額(元)" min="0" style="width:125px">
+          <button class="violet" id="btnAddPillarBet">新增立柱紀錄</button>
+        </div>
+      </div>
+      <div id="pillarBetOut" style="margin-top:12px"></div>
     </div>
   </section>
 
@@ -445,6 +464,7 @@ const BUILTIN_DRAWS = [{"d":"2026-01-01","id":115001,"n":[15,16,18,29,36]},{"d":
 const REF_DRAG = {"1":[4,8,13,14,15,19,30,32],"2":[5,8,9,11,32],"3":[1,7,27],"4":[8,12,15,16,23],"5":[2,20,25,30,33,29,39],"6":[1,8,29,35],"7":[1,8,9,19,20,28],"8":[1,3,16,17,20,25,26,31],"9":[1,6,11,17,22,25,34,35,38],"10":[7,18,30,39],"11":[2,32],"12":[2,7,8,17,30,33,36,38,39],"13":[9,12,16,31],"14":[8,9,12,25],"15":[12,24,31],"16":[1,5,18,24,25,28,30],"17":[20,27,30,31,32,33,35,38],"18":[10,30],"19":[2,8,9,12,21,25,30,34],"20":[1,10,21,22,37],"21":[9,38,31],"22":[12,17,35,38],"23":[7,20,24,25],"24":[9,12,19,23,30,34],"25":[12,39],"26":[1,7,10,34],"27":[1,2,6,7,17,22,23],"28":[7,14,19,29,33,34],"29":[2,5,6,10,12,16,18,30,32,33,34],"30":[8,15,18,19,23,25,32,33,39],"31":[14,18,25,28,30,34,35],"32":[12,16,26,31,34,36,37,23],"33":[1,18,36,39],"34":[15,16,24,31,32,36,39],"35":[5,12,22,23,35,37,38],"36":[3,8,16,23],"37":[38],"38":[5,8,20,22,30,33,37],"39":[12,20,30,31,32,33]};
 const STORAGE_KEY_DRAWS = 'mopen_539_draws_v211_311';
 const STORAGE_KEY_BETS = 'mopen_539_bets_v217';
+const STORAGE_KEY_PILLAR_BETS = 'mopen_539_pillar_bets_v217';
 const BASE_STICK_PRICE = 80;
 const CAR_UNIT_COST = 3000;
 const CAR_UNIT_WIN = 21200;
@@ -469,6 +489,7 @@ function loadDraws() {
 
 let DRAWS = loadDraws();
 let BETS = JSON.parse(localStorage.getItem(STORAGE_KEY_BETS) || '[]');
+let PILLAR_BETS = JSON.parse(localStorage.getItem(STORAGE_KEY_PILLAR_BETS) || '[]');
 
 function saveDraws() {
   localStorage.setItem(STORAGE_KEY_DRAWS, JSON.stringify(DRAWS));
@@ -520,8 +541,11 @@ function renderWeekStrip(selectedDateStr) {
   document.getElementById('weekStrip').innerHTML = html;
 
   const wdLabel = ['週日','週一','週二','週三','週四','週五','週六'][day];
-  const dayCard = (day === 0) ? '週日休息' : `日子牌 ${fmt2(day)}`;
-  document.getElementById('dateInfo').textContent = `本週一～日 ${mon.toISOString().slice(5,10)}～${new Date(mon.getTime()+6*86400000).toISOString().slice(5,10)}｜${selectedDateStr}（${wdLabel}）→ ${dayCard}`;
+  const manualDayList = parseNums(document.getElementById('manualDayCards').value);
+  const khList = parseNums(document.getElementById('kaohsiungCards').value);
+  const dayCard = (day === 0) ? '週日休息' : (manualDayList.length ? `日子牌 ${manualDayList.map(fmt2).join(' ')}` : `日子牌 ${fmt2(day)}`);
+  const khCard = khList.length ? `｜高雄週牌 ${khList.map(fmt2).join(' ')}` : '';
+  document.getElementById('dateInfo').textContent = `本週一～日 ${mon.toISOString().slice(5,10)}～${new Date(mon.getTime()+6*86400000).toISOString().slice(5,10)}｜${selectedDateStr}（${wdLabel}）→ ${dayCard}${khCard}`;
 }
 window.pickDate = (iso) => {
   document.getElementById('datePicker').value = iso;
@@ -999,8 +1023,46 @@ window.toggleBetHit = (i) => {
   BETS[i].hit = !BETS[i].hit;
   localStorage.setItem(STORAGE_KEY_BETS, JSON.stringify(BETS));
   renderBets();
+  renderPillarBets();
 };
 window.delBet = (i) => { BETS.splice(i,1); localStorage.setItem(STORAGE_KEY_BETS, JSON.stringify(BETS)); renderBets(); };
+function renderPillarBets() {
+  let cost = 0, win = 0;
+  const rows = PILLAR_BETS.map((b, idx) => {
+    const c = Number(b.cost || 0);
+    const hit = Boolean(b.hit);
+    const w = hit ? Number(b.win || 0) : 0;
+    const net = w - c;
+    cost += c; win += w;
+    return `<tr>
+      <td style="white-space:pre-line">${b.colsText || '-'}</td>
+      <td><span class="pill">${b.kLabel || '立柱'}</span></td>
+      <td>${b.count} 碰 × ${b.unitsLabel}</td>
+      <td>${c.toLocaleString()} 元</td>
+      <td>${hit ? `<span class="pill teal">中獎 ${w.toLocaleString()} 元</span>` : '<span class="muted">未中</span>'}</td>
+      <td><strong>${net >= 0 ? '+' : ''}${net.toLocaleString()} 元</strong></td>
+      <td><button class="secondary" onclick="togglePillarBetHit(${idx})">切換中獎</button> <button class="secondary" onclick="delPillarBet(${idx})">刪</button></td>
+    </tr>`;
+  }).join('');
+  document.getElementById('pillarBetOut').innerHTML = `
+    <div class="kpi-row" style="margin-bottom:10px">
+      <div class="kpi"><div class="lbl">立柱總成本</div><div class="val">${cost.toLocaleString()} 元</div></div>
+      <div class="kpi"><div class="lbl">立柱中獎金額</div><div class="val">${win.toLocaleString()} 元</div></div>
+      <div class="kpi"><div class="lbl">立柱淨損益</div><div class="val">${(win-cost) >= 0 ? '+' : ''}${(win-cost).toLocaleString()} 元</div></div>
+    </div>
+    <table><thead><tr><th>柱號明細</th><th>碰別</th><th>碰數×單位</th><th>成本</th><th>有無中獎/金額</th><th>淨損益</th><th>操作</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+window.togglePillarBetHit = (i) => {
+  if (!PILLAR_BETS[i]) return;
+  PILLAR_BETS[i].hit = !PILLAR_BETS[i].hit;
+  localStorage.setItem(STORAGE_KEY_PILLAR_BETS, JSON.stringify(PILLAR_BETS));
+  renderPillarBets();
+};
+window.delPillarBet = (i) => {
+  PILLAR_BETS.splice(i,1);
+  localStorage.setItem(STORAGE_KEY_PILLAR_BETS, JSON.stringify(PILLAR_BETS));
+  renderPillarBets();
+};
 
 function renderTails() {
   const nums = parseNums(document.getElementById('tailInput').value);
@@ -1021,6 +1083,7 @@ function renderAll() {
   renderHistoryTable();
   renderBacktest();
   renderBets();
+  renderPillarBets();
   renderTails();
 }
 
@@ -1034,8 +1097,16 @@ document.getElementById('tabBar').addEventListener('click', (e) => {
 });
 
 document.getElementById('datePicker').addEventListener('change', (e) => renderWeekStrip(e.target.value));
-document.getElementById('manualDayCards').addEventListener('input', renderWeight);
-document.getElementById('kaohsiungCards').addEventListener('input', renderWeight);
+function applyWeekCards() {
+  renderWeekStrip(document.getElementById('datePicker').value);
+  renderWeight();
+  renderAutoPick();
+  renderCustomPick();
+}
+document.getElementById('manualDayCards').addEventListener('input', applyWeekCards);
+document.getElementById('kaohsiungCards').addEventListener('input', applyWeekCards);
+document.getElementById('btnApplyDayCards').addEventListener('click', applyWeekCards);
+document.getElementById('btnApplyKhCards').addEventListener('click', applyWeekCards);
 document.getElementById('btnUseLatest').addEventListener('click', () => {
   const last = DRAWS[DRAWS.length - 1];
   document.getElementById('motherInput').value = last.n.map(fmt2).join(' ');
@@ -1138,7 +1209,6 @@ document.getElementById('btnAddBet').addEventListener('click', () => {
   const checkedKs = Array.from(document.querySelectorAll('.bet-k:checked')).map(el => Number(el.value));
   const ks = checkedKs.length ? checkedKs : [2];
   const comboU = Number(document.getElementById('betComboUnits').value || 1);
-  const pillarU = Number(document.getElementById('betPillarUnits').value || 1);
   const carU = Number(document.getElementById('betCarUnits').value || 1);
   const hitChecked = document.getElementById('betHit').checked;
   const winInput = Number(document.getElementById('betWinAmt').value || 0);
@@ -1153,13 +1223,6 @@ document.getElementById('btnAddBet').addEventListener('click', () => {
     unitsLabel = `${carU} 車`;
     estWin = Math.round(CAR_UNIT_WIN * carU);
     count = 1;
-  } else if (type === '立柱') {
-    const cols = rawNums.split(/\n+/).map(line => Array.from(new Set(parseNums(line)))).filter(arr => arr.length > 0);
-    unitsLabel = `${pillarU} 支`;
-    const combosByK = ks.map(k => ({ k, combos: cols.length >= 2 ? calcPillarCombos(cols, k) : 1 }));
-    count = combosByK.reduce((s, x) => s + x.combos, 0) || 1;
-    cost = combosByK.reduce((s, x) => s + Math.round(x.combos * pillarU * getUnitPrice(x.k)), 0);
-    estWin = combosByK.reduce((s, x) => s + Math.round(x.combos * pillarU * getEstWin(x.k)), 0);
   } else {
     unitsLabel = `${comboU} 支`;
     const combosByK = ks.map(k => ({ k, combos: parsedNums.length >= k ? comb(parsedNums.length, k) : 1 }));
@@ -1175,6 +1238,28 @@ document.getElementById('btnAddBet').addEventListener('click', () => {
   renderBets();
 });
 
+document.getElementById('btnAddPillarBet').addEventListener('click', () => {
+  const rawCols = document.getElementById('pillarBetCols').value.trim();
+  const cols = rawCols.split(/\n+/).map(line => Array.from(new Set(parseNums(line)))).filter(arr => arr.length > 0);
+  if (cols.length < 2) { alert('立柱至少需要 2 柱（每行一柱）'); return; }
+  const colsText = cols.map((arr, idx) => `柱${idx+1}: ${arr.map(fmt2).join(' ')}`).join('\n');
+  const checkedKs = Array.from(document.querySelectorAll('.pillar-bet-k:checked')).map(el => Number(el.value));
+  const ks = checkedKs.length ? checkedKs : [2];
+  const pillarU = Number(document.getElementById('betPillarUnits').value || 1);
+  const hitChecked = document.getElementById('pillarBetHit').checked;
+  const winInput = Number(document.getElementById('pillarBetWinAmt').value || 0);
+
+  const combosByK = ks.map(k => ({ k, combos: calcPillarCombos(cols, k) }));
+  const count = combosByK.reduce((s, x) => s + x.combos, 0) || 1;
+  const cost = combosByK.reduce((s, x) => s + Math.round(x.combos * pillarU * getUnitPrice(x.k)), 0);
+  const estWin = combosByK.reduce((s, x) => s + Math.round(x.combos * pillarU * getEstWin(x.k)), 0);
+  const win = hitChecked ? (winInput > 0 ? winInput : estWin) : 0;
+  const kLabel = '立柱(' + ks.map(k => k===2?'二星':k===3?'三星':'四星').join('+') + ')';
+
+  PILLAR_BETS.push({colsText, kLabel, count, unitsLabel: `${pillarU} 支`, cost, hit: hitChecked, win});
+  localStorage.setItem(STORAGE_KEY_PILLAR_BETS, JSON.stringify(PILLAR_BETS));
+  renderPillarBets();
+});
 const latestDraw = DRAWS[DRAWS.length - 1];
 document.getElementById('motherInput').value = latestDraw.n.map(fmt2).join(' ');
 document.getElementById('tailInput').value = latestDraw.n.map(fmt2).join(' ');
