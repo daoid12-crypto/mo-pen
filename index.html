@@ -158,6 +158,7 @@
     <button class="tab-btn" data-tab="t6">6. 模擬考回測</button>
     <button class="tab-btn" data-tab="t7">7. 下注紀錄&amp;損益</button>
     <button class="tab-btn" data-tab="t8">8. 尾數專區</button>
+    <button class="tab-btn" data-tab="t9">9. 下注健檢</button>
   </div>
 
   <!-- 1. 雙權重抓牌 -->
@@ -457,6 +458,46 @@
           <div id="tailRecentOut"></div>
         </div>
       </div>
+    </div>
+  </section>
+
+  <!-- 9. 下注健檢 -->
+  <section class="panel-tab" id="t9">
+    <div class="card emerald">
+      <h2>9. 下注健檢（連碰／立柱／坐車・點選輸入＋健康度與機率評估）</h2>
+      <div class="row" style="margin-bottom:10px">
+        <span class="muted">下注類型：</span>
+        <label><input type="radio" name="hcBetType" class="hc-type" value="連碰" checked> 連碰</label>
+        <label><input type="radio" name="hcBetType" class="hc-type" value="立柱"> 立柱</label>
+        <label><input type="radio" name="hcBetType" class="hc-type" value="坐車"> 坐車</label>
+        <button class="ok" type="button" id="btnRunBetHealth">立即健檢</button>
+        <button class="secondary" type="button" id="btnClearBetHealth">清空號碼</button>
+      </div>
+
+      <div id="hcComboBox" class="row" style="margin-bottom:10px">
+        <label>連碰號碼（點下方球號或直接輸入）：<input type="text" id="hcNumsInput" style="min-width:260px" placeholder="例如 04 06 19 34 36"></label>
+      </div>
+
+      <div id="hcPillarBox" style="display:none;margin-bottom:10px">
+        <div class="row" style="margin-bottom:6px">
+          <span class="muted">目前點選加入柱別：</span>
+          <select id="hcActiveCol">
+            <option value="0">第 1 柱</option>
+            <option value="1">第 2 柱</option>
+            <option value="2">第 3 柱</option>
+            <option value="3">第 4 柱</option>
+          </select>
+          <button class="secondary" type="button" id="btnAddPillarCol">新增一柱</button>
+        </div>
+        <textarea id="hcPillarInput" rows="3" style="width:100%;max-width:460px" placeholder="每行一柱，例如：&#10;04,14&#10;06,16&#10;19,29"></textarea>
+      </div>
+
+      <div id="hcCarBox" style="display:none;margin-bottom:10px">
+        <div class="muted">坐車模式：點選 1～5 碼作為獨立坐車主軸（系統會逐碼評估健康度與機率）。</div>
+      </div>
+
+      <div id="hcChipPicker" style="margin-top:8px"></div>
+      <div id="betHealthOut" style="margin-top:14px"></div>
     </div>
   </section>
 </div>
@@ -1423,6 +1464,257 @@ if (newDateEl) newDateEl.value = todayIso;
 const latestDraw = DRAWS[DRAWS.length - 1];
 document.getElementById('motherInput').value = latestDraw.n.map(fmt2).join(' ');
 document.getElementById('tailInput').value = latestDraw.n.map(fmt2).join(' ');
+
+function getHcType() {
+  const checked = document.querySelector('.hc-type:checked');
+  return checked ? checked.value : '連碰';
+}
+
+function getHcSelectedNums() {
+  const mode = getHcType();
+  if (mode === '立柱') {
+    const cols = document.getElementById('hcPillarInput').value.trim().split(/\n+/)
+      .map(line => Array.from(new Set(parseNums(line)))).filter(arr => arr.length > 0);
+    return Array.from(new Set(cols.flat()));
+  }
+  const nums = Array.from(new Set(parseNums(document.getElementById('hcNumsInput').value)));
+  return mode === '坐車' ? nums.slice(0, 5) : nums;
+}
+
+function renderHcChipPicker() {
+  const el = document.getElementById('hcChipPicker');
+  if (!el) return;
+  const mode = getHcType();
+  const activeCol = Number(document.getElementById('hcActiveCol')?.value || 0);
+  let selectedSet = new Set();
+  if (mode === '立柱') {
+    const lines = document.getElementById('hcPillarInput').value.split('\n');
+    selectedSet = new Set(parseNums(lines[activeCol] || ''));
+  } else {
+    selectedSet = new Set(getHcSelectedNums());
+  }
+  let html = '';
+  for (let n = 1; n <= 39; n++) {
+    html += `<span class="pick-chip ${selectedSet.has(n) ? 'sel' : ''}" onclick="toggleHcChip(${n})">${fmt2(n)}</span>`;
+  }
+  el.innerHTML = html;
+}
+
+window.toggleHcChip = (n) => {
+  const mode = getHcType();
+  if (mode === '立柱') {
+    const colIdx = Number(document.getElementById('hcActiveCol')?.value || 0);
+    const lines = document.getElementById('hcPillarInput').value.split('\n');
+    while (lines.length <= colIdx) lines.push('');
+    const cur = Array.from(new Set(parseNums(lines[colIdx])));
+    const pos = cur.indexOf(n);
+    if (pos >= 0) cur.splice(pos, 1); else cur.push(n);
+    lines[colIdx] = cur.map(fmt2).join(',');
+    document.getElementById('hcPillarInput').value = lines.filter((l, i) => i <= colIdx || l.trim() !== '').join('\n');
+  } else {
+    const cur = Array.from(new Set(parseNums(document.getElementById('hcNumsInput').value)));
+    const pos = cur.indexOf(n);
+    if (pos >= 0) cur.splice(pos, 1);
+    else {
+      if (mode === '坐車' && cur.length >= 5) { alert('坐車模式最多點選 5 個號碼'); return; }
+      cur.push(n);
+    }
+    document.getElementById('hcNumsInput').value = cur.map(fmt2).join(' ');
+  }
+  renderHcChipPicker();
+  renderBetHealth();
+};
+
+function syncHcModeUI() {
+  const mode = getHcType();
+  document.getElementById('hcComboBox').style.display = (mode === '連碰' || mode === '坐車') ? 'flex' : 'none';
+  document.getElementById('hcPillarBox').style.display = (mode === '立柱') ? 'block' : 'none';
+  document.getElementById('hcCarBox').style.display = (mode === '坐車') ? 'block' : 'none';
+  if (mode === '坐車') {
+    const cur = Array.from(new Set(parseNums(document.getElementById('hcNumsInput').value))).slice(0, 5);
+    document.getElementById('hcNumsInput').value = cur.map(fmt2).join(' ');
+  }
+  renderHcChipPicker();
+  renderBetHealth();
+}
+
+function renderBetHealth() {
+  const out = document.getElementById('betHealthOut');
+  if (!out || !Array.isArray(DRAWS) || DRAWS.length === 0) return;
+
+  const mode = getHcType();
+  const lastDraw = DRAWS[DRAWS.length - 1];
+  const motherNums = parseNums(document.getElementById('motherInput')?.value || '') || lastDraw.n;
+  const baseMother = motherNums.length ? motherNums : lastDraw.n;
+  const dayCards = parseNums(document.getElementById('manualDayCards')?.value || '');
+  const khCards = parseNums(document.getElementById('kaohsiungCards')?.value || '');
+
+  const recent30 = DRAWS.slice(-30);
+  const freq30 = Array(40).fill(0);
+  recent30.forEach(d => d.n.forEach(n => freq30[n]++));
+
+  const last5 = DRAWS.slice(-5);
+  const drag5 = Array(40).fill(0);
+  last5.forEach(d => d.n.forEach(n => (REF_DRAG[String(n)] || []).forEach(t => drag5[t]++)));
+
+  const motherDrag = Array(40).fill(0);
+  baseMother.forEach(n => (REF_DRAG[String(n)] || []).forEach(t => motherDrag[t]++));
+
+  const lastSeen = Array(40).fill(DRAWS.length);
+  DRAWS.forEach((d, idx) => d.n.forEach(n => { lastSeen[n] = DRAWS.length - 1 - idx; }));
+
+  const tailRecent = computeTailStats(DRAWS.slice(-31), baseMother);
+  const tailScore = Array(10).fill(0);
+  tailRecent.forEach(r => { tailScore[r.t] = r.condRate; });
+
+  let cols = [];
+  let nums = [];
+  if (mode === '立柱') {
+    cols = document.getElementById('hcPillarInput').value.trim().split(/\n+/)
+      .map(line => Array.from(new Set(parseNums(line)))).filter(arr => arr.length > 0);
+    nums = Array.from(new Set(cols.flat()));
+  } else {
+    nums = Array.from(new Set(parseNums(document.getElementById('hcNumsInput').value)));
+    if (mode === '坐車') nums = nums.slice(0, 5);
+  }
+
+  if (!nums.length) {
+    out.innerHTML = '<div class="alert-overlap">尚未選擇或輸入號碼，請先點選球號或輸入號碼再進行健檢。</div>';
+    return;
+  }
+
+  // 逐碼評分（0~100）
+  const perNum = nums.map(n => {
+    const t = n % 10;
+    const mHit = motherDrag[n] > 0;
+    const d5Hit = drag5[n] > 0;
+    const dayHit = dayCards.includes(n);
+    const khHit = khCards.includes(n);
+    const gap = lastSeen[n];
+    const f30 = freq30[n];
+    const tRate = tailScore[t] || 0;
+
+    let s = 35;
+    if (mHit) s += 16;
+    if (d5Hit) s += 12;
+    if (dayHit) s += 12;
+    if (khHit) s += 10;
+    if (dayHit && khHit) s += 8;
+    if (f30 >= 5) s += 8; else if (f30 >= 3) s += 4;
+    if (gap >= 10 && gap <= 20) s += 6; else if (gap === 0) s -= 6;
+    if (tRate >= 35) s += 7; else if (tRate >= 25) s += 3;
+    s = Math.max(15, Math.min(98, Math.round(s)));
+
+    const tags = [];
+    if (mHit) tags.push('母號拖');
+    if (d5Hit) tags.push('近5拖');
+    if (dayHit) tags.push('日子牌');
+    if (khHit) tags.push('高雄牌');
+    if (!tags.length) tags.push('一般');
+    return { n, t, s, f30, gap, tRate, tags };
+  });
+
+  // 結構檢查：同尾互咬、柱內互咬、碰數規模
+  const tailMap = new Map();
+  nums.forEach(n => {
+    const t = n % 10;
+    if (!tailMap.has(t)) tailMap.set(t, []);
+    tailMap.get(t).push(fmt2(n));
+  });
+  const dupTails = Array.from(tailMap.entries()).filter(([,arr]) => arr.length > 1);
+
+  let pillarOverlap = [];
+  let structureInfo = '';
+  let structurePenalty = 0;
+
+  if (mode === '連碰') {
+    const c2 = comb(nums.length, 2), c3 = comb(nums.length, 3), c4 = comb(nums.length, 4);
+    structureInfo = `連碰 ${nums.length} 碼｜二星 ${c2} 碰、三星 ${c3} 碰、四星 ${c4} 碰`;
+    if (nums.length >= 8) structurePenalty += 12;
+    if (dupTails.length >= 2) structurePenalty += 14;
+    else if (dupTails.length === 1) structurePenalty += 6;
+  } else if (mode === '立柱') {
+    const c2 = calcPillarCombos(cols, 2), c3 = calcPillarCombos(cols, 3);
+    cols.forEach((arr, idx) => {
+      const seenT = new Map();
+      arr.forEach(n => seenT.set(n%10, (seenT.get(n%10)||0)+1));
+      seenT.forEach((cnt, t) => { if (cnt > 1) pillarOverlap.push(`柱${idx+1}(${t}尾)`); });
+    });
+    structureInfo = `立柱 ${cols.length} 柱｜二星 ${c2} 碰、三星 ${c3} 碰`;
+    if (cols.length < 2) structurePenalty += 25;
+    if (pillarOverlap.length) structurePenalty += 10;
+  } else {
+    structureInfo = `坐車 ${nums.length} 碼（每碼獨立 1 車 = 3,000 元，合計 ${(nums.length*3000).toLocaleString()} 元）`;
+    if (dupTails.length >= 2) structurePenalty += 8;
+  }
+
+  const avgNumScore = perNum.reduce((a,b) => a + b.s, 0) / perNum.length;
+  const healthScore = Math.max(10, Math.min(96, Math.round(avgNumScore - structurePenalty)));
+
+  let level = '偏低（高風險）', pillCls = 'rose', probText = '機率偏低';
+  if (healthScore >= 75) { level = '健康（偏高）'; pillCls = 'teal'; probText = '機率相對較高'; }
+  else if (healthScore >= 58) { level = '尚可（中等）'; pillCls = 'amber'; probText = '機率中等'; }
+
+  const advice = [];
+  if (dupTails.length) advice.push(`同尾互咬提醒：${dupTails.map(([t,arr])=>`${t}尾(${arr.join('、')})`).join('、')}`);
+  if (pillarOverlap.length) advice.push(`柱內同尾：${pillarOverlap.join('、')}`);
+  if (mode === '連碰' && nums.length >= 8) advice.push('連碰碼數偏多，成本放大快，建議改拆立柱或縮減至 5～6 碼');
+  if (!advice.length) advice.push('尾數與結構分布均衡，可依資金分批配置（0.1～0.5 支/車控管）');
+
+  const rows = perNum.map(r => `<tr>
+    <td><strong>${fmt2(r.n)}</strong> (${r.t}尾)</td>
+    <td><strong>${r.s}</strong> 分</td>
+    <td>${r.f30} 次 / 遺漏 ${r.gap}</td>
+    <td>${r.tRate.toFixed(1)}%</td>
+    <td>${r.tags.join('、')}</td>
+  </tr>`).join('');
+
+  out.innerHTML = `
+    <div class="kpi-row" style="margin-bottom:10px">
+      <div class="kpi"><div class="lbl">下注模式</div><div class="val">${mode}</div></div>
+      <div class="kpi"><div class="lbl">健康度評分</div><div class="val">${healthScore} / 100</div></div>
+      <div class="kpi"><div class="lbl">綜合判斷</div><div class="val"><span class="pill ${pillCls}">${level}</span></div></div>
+      <div class="kpi"><div class="lbl">開出機率評估</div><div class="val">${probText}</div></div>
+    </div>
+    <div class="muted" style="margin-bottom:8px">${structureInfo}</div>
+    <div class="alert-overlap" style="margin-bottom:10px"><strong>健檢建議：</strong>${advice.join('；')}</div>
+    <table><thead><tr><th>號碼</th><th>單碼健康</th><th>近30熱度/遺漏</th><th>尾數機率</th><th>訊號</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+document.querySelectorAll('.hc-type').forEach(el => el.addEventListener('change', syncHcModeUI));
+document.getElementById('hcNumsInput')?.addEventListener('input', () => { renderHcChipPicker(); renderBetHealth(); });
+document.getElementById('hcPillarInput')?.addEventListener('input', () => { renderHcChipPicker(); renderBetHealth(); });
+document.getElementById('hcActiveCol')?.addEventListener('change', renderHcChipPicker);
+document.getElementById('btnAddPillarCol')?.addEventListener('click', () => {
+  const ta = document.getElementById('hcPillarInput');
+  const lines = ta.value.trim() ? ta.value.trim().split(/\n+/) : [];
+  if (lines.length >= 6) { alert('最多新增 6 柱'); return; }
+  lines.push('');
+  ta.value = lines.join('\n');
+  const sel = document.getElementById('hcActiveCol');
+  const opt = document.createElement('option');
+  opt.value = String(lines.length - 1);
+  opt.textContent = `第 ${lines.length} 柱`;
+  sel.appendChild(opt);
+  sel.value = opt.value;
+  renderHcChipPicker();
+});
+document.getElementById('btnRunBetHealth')?.addEventListener('click', renderBetHealth);
+document.getElementById('btnClearBetHealth')?.addEventListener('click', () => {
+  document.getElementById('hcNumsInput').value = '';
+  document.getElementById('hcPillarInput').value = '';
+  renderHcChipPicker();
+  renderBetHealth();
+});
+
+const _origRenderAll = renderAll;
+renderAll = function() {
+  _origRenderAll();
+  renderHcChipPicker();
+  renderBetHealth();
+};
+renderHcChipPicker();
+renderBetHealth();
 renderAll();
 </script>
 </body>
