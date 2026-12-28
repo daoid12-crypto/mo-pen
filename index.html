@@ -219,6 +219,7 @@
         <button class="violet" id="btnCheckCustom">一鍵健檢</button>
         <button class="secondary" id="btnClearCustom">清空</button>
         <button class="secondary" id="btnSyncCombo">送往連碰試算</button>
+        <button class="violet" id="btnSyncPillar">送往立柱試算</button>
       </div>
       <div id="chipPicker" style="margin-top:8px"></div>
       <div id="customPickOut" style="margin-top:10px"></div>
@@ -1124,6 +1125,35 @@ document.getElementById('btnSyncCombo').addEventListener('click', () => {
   document.getElementById('comboNums').value = document.getElementById('customPickInput').value;
   renderCombo();
   document.querySelector('[data-tab="t2"]').click();
+});
+document.getElementById('btnSyncPillar').addEventListener('click', () => {
+  const picks = Array.from(new Set(parseNums(document.getElementById('customPickInput').value))).slice(0, 8);
+  if (picks.length < 2) { alert('請至少選擇 2 個號碼再送往立柱試算'); return; }
+  // 依尾數分組（同尾優先放同一柱，避免互咬），再每 2 碼拆成一柱
+  const byTail = new Map();
+  picks.forEach(n => {
+    const t = n % 10;
+    if (!byTail.has(t)) byTail.set(t, []);
+    byTail.get(t).push(n);
+  });
+  const pillars = [];
+  const singles = [];
+  Array.from(byTail.keys()).sort((a,b) => a - b).forEach(t => {
+    const arr = byTail.get(t).slice().sort((a,b) => a - b);
+    while (arr.length >= 2) {
+      pillars.push([arr.shift(), arr.shift()]);
+    }
+    if (arr.length === 1) singles.push(arr[0]);
+  });
+  singles.sort((a,b) => a - b);
+  while (singles.length >= 2) {
+    pillars.push([singles.shift(), singles.shift()]);
+  }
+  if (singles.length === 1) pillars.push([singles[0]]);
+
+  document.getElementById('pillarInput').value = pillars.map(p => p.map(fmt2).join(',')).join('\n');
+  renderPillar();
+  document.querySelector('[data-tab="t3"]').click();
 });
 
 document.getElementById('btnCombo').addEventListener('click', renderCombo);
