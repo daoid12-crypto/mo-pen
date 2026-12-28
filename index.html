@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>墨盤 539 v2.17（寶典對照版・311期完整底稿）</title>
+<title>墨盤 539 v2.18（寶典對照版・防轉尾＆雙排健檢）</title>
 <style>
   :root {
     --bg: #0c1220;
@@ -359,6 +359,7 @@
       <h2>模擬考回測（近 30 期逐期驗證・拖尾 Top 5 尾數命中率）</h2>
       <div id="currentPredictOut" style="margin-bottom:14px"></div>
       <div id="backtestOut"></div>
+      <div id="turnTailDefenseOut" style="margin-top:12px"></div>
     </div>
   </section>
 
@@ -498,6 +499,15 @@
 
       <div id="hcChipPicker" style="margin-top:8px"></div>
       <div id="betHealthOut" style="margin-top:14px"></div>
+      <div style="margin-top:14px;padding-top:12px;border-top:1px dashed var(--border)">
+        <h3 style="margin:0 0 8px">跨排重疊檢查（主單 vs 副單・防同尾連動熄火）</h3>
+        <div class="row" style="margin-bottom:8px">
+          <label>主單號碼：<input type="text" id="hcMainRowInput" style="min-width:220px" placeholder="例如 06 26 07 17 29 39 21 31"></label>
+          <label>副單號碼：<input type="text" id="hcSubRowInput" style="min-width:220px" placeholder="例如 06 36 17 39"></label>
+          <button class="secondary" type="button" id="btnSyncHcRows">帶入目前健檢/立柱</button>
+        </div>
+        <div id="hcDualOverlapOut"></div>
+      </div>
     </div>
   </section>
 </div>
@@ -1713,6 +1723,190 @@ renderAll = function() {
   renderHcChipPicker();
   renderBetHealth();
 };
+
+// v9 優化 1：抓牌權重加入「連莊降溫（遺漏 0 扣分，除非雙週牌重疊）」＋「Top 5 尾數分散（至少 4 個不同尾數、同尾最多 2 碼）」
+function selectDiversifiedTop(candidates, count = 5, minTails = 4, maxSameTail = 2) {
+  const picked = [];
+  const tailCounts = Array(10).fill(0);
+  const used = new Set();
+
+  // 第一輪：優先挑高分且不超過同尾上限、盡量湊齊不同尾數
+  for (const item of candidates) {
+    if (picked.length >= count) break;
+    const t = item.n % 10;
+    if (tailCounts[t] >= maxSameTail) continue;
+    const distinctTails = tailCounts.filter(c => c > 0).length;
+    const needNewTail = (count - picked.length) <= (minTails - distinctTails);
+    if (needNewTail && tailCounts[t] > 0) continue;
+    picked.push(item);
+    tailCounts[t]++;
+    used.add(item.n);
+  }
+
+  // 第二輪：若未滿 count，放寬新尾數限制但仍守 maxSameTail
+  for (const item of candidates) {
+    if (picked.length >= count) break;
+    if (used.has(item.n)) continue;
+    const t = item.n % 10;
+    if (tailCounts[t] >= maxSameTail) continue;
+    picked.push(item);
+    tailCounts[t]++;
+    used.add(item.n);
+  }
+
+  // 第三輪：極端情況補齊
+  for (const item of candidates) {
+    if (picked.length >= count) break;
+    if (used.has(item.n)) continue;
+    picked.push(item);
+    used.add(item.n);
+  }
+  return picked;
+}
+
+const _origRenderCurrentPredict = renderCurrentPredict;
+renderCurrentPredict = function() {
+  _origRenderCurrentPredict();
+  const predEl = document.getElementById('currentPredictOut');
+  if (!predEl || !Array.isArray(DRAWS) || DRAWS.length === 0) return;
+
+  const lastDraw = DRAWS[DRAWS.length - 1];
+  const motherNums = parseNums(document.getElementById('motherInput')?.value || '');
+  const baseMother = motherNums.length ? motherNums : lastDraw.n;
+  const dayCards = parseNums(document.getElementById('manualDayCards')?.value || '');
+  const khCards = parseNums(document.getElementById('kaohsiungCards')?.value || '');
+
+  const recent30 = DRAWS.slice(-30);
+  const recent30Freq = Array(40).fill(0);
+  recent30.forEach(d => (d.n || []).forEach(n => { if (n >= 1 && n <= 39) recent30Freq[n]++; }));
+  const last5 = DRAWS.slice(-5);
+  const last5Drag = Array(40).fill(0);
+  last5.forEach(d => (d.n || []).forEach(n => (REF_DRAG[String(n)] || []).forEach(t => { if (t >= 1 && t <= 39) last5Drag[t]++; })));
+  const motherDrag = Array(40).fill(0);
+  baseMother.forEach(n => (REF_DRAG[String(n)] || []).forEach(t => { if (t >= 1 && t <= 39) motherDrag[t]++; }));
+  const lastSeen = Array(40).fill(DRAWS.length);
+  DRAWS.forEach((d, idx) => (d.n || []).forEach(n => { if (n >= 1 && n <= 39) lastSeen[n] = DRAWS.length - 1 - idx; }));
+
+  const tailStatsFull = computeTailStats(DRAWS, baseMother);
+  const tailStatsRecent = computeTailStats(DRAWS.slice(-31), baseMother);
+  const tailProbScore = Array(10).fill(0);
+  tailStatsFull.forEach(r => { tailProbScore[r.t] += r.condRate * 0.04; });
+  tailStatsRecent.forEach(r => { tailProbScore[r.t] += r.condRate * 0.06; });
+
+  const scored = [];
+  for (let n = 1; n <= 39; n++) {
+    const dualWeek = dayCards.includes(n) && khCards.includes(n);
+    const coolPenalty = (lastSeen[n] === 0 && !dualWeek) ? -5.5 : 0;
+    const coldRebound = (lastSeen[n] >= 10 && lastSeen[n] <= 20) ? 2.2 : 0;
+    const total = motherDrag[n] * 3.0 + last5Drag[n] * 2.0 + recent30Freq[n] * 0.75
+      + (dayCards.includes(n) ? 3.5 : 0) + (khCards.includes(n) ? 3.0 : 0)
+      + (dualWeek ? 4.0 : 0) + tailProbScore[n % 10] + coldRebound + coolPenalty;
+    scored.push({ n, total, gap: lastSeen[n], coolPenalty });
+  }
+  scored.sort((a, b) => b.total - a.total || a.n - b.n);
+
+  const divTop5 = selectDiversifiedTop(scored, 5, 4, 2);
+  const divBadges = divTop5.map(x =>
+    `<span class="pill teal" style="font-weight:700">${fmt2(x.n)} (${x.n%10}尾・${x.total.toFixed(1)})</span>`
+  ).join(' ');
+  const cooledList = scored.filter(x => x.coolPenalty < 0).map(x => fmt2(x.n));
+
+  const noteDiv = document.createElement('div');
+  noteDiv.className = 'alert-overlap';
+  noteDiv.style.marginTop = '8px';
+  noteDiv.innerHTML =
+    `<strong>防轉尾＆分散 Top 5（至少 4 尾、同尾≤2、連莊降溫）：</strong> ${divBadges}` +
+    `<div class="muted" style="margin-top:4px">連莊降溫碼（遺漏0且非雙週牌）：${cooledList.length ? cooledList.join('、') : '無'}</div>`;
+  predEl.appendChild(noteDiv);
+};
+
+// v9 優化 2：9. 下注健檢加上「跨排重疊警示」
+function renderDualRowOverlap() {
+  const out = document.getElementById('hcDualOverlapOut');
+  if (!out) return;
+  const mainNums = Array.from(new Set(parseNums(document.getElementById('hcMainRowInput')?.value || '')));
+  const subNums = Array.from(new Set(parseNums(document.getElementById('hcSubRowInput')?.value || '')));
+
+  if (!mainNums.length || !subNums.length) {
+    out.innerHTML = '<div class="muted">輸入主單與副單號碼後，系統會自動計算跨排重疊碼與同尾連動風險。</div>';
+    return;
+  }
+
+  const subSet = new Set(subNums);
+  const overlapNums = mainNums.filter(n => subSet.has(n));
+
+  const mainTails = new Set(mainNums.map(n => n % 10));
+  const subTails = new Set(subNums.map(n => n % 10));
+  const overlapTails = [...mainTails].filter(t => subTails.has(t)).sort((a,b) => a - b);
+
+  let riskBadge = '<span class="pill teal">低連動（分散良好）</span>';
+  let msg = '兩排重疊度低，較能分散單一尾數熄火風險。';
+  if (overlapNums.length >= 3 || overlapTails.length >= 3) {
+    riskBadge = '<span class="pill rose">高連動警示</span>';
+    msg = '雙排高度連動，若重疊尾數未開出將同步熄火，建議改拆副單尾數或縮減支數。';
+  } else if (overlapNums.length >= 1 || overlapTails.length >= 2) {
+    riskBadge = '<span class="pill amber">中度連動</span>';
+    msg = '兩排有部分重疊，建議把其中一組改接冷尾或遺漏反彈碼。';
+  }
+
+  out.innerHTML = `
+    <div class="kpi-row" style="margin-bottom:8px">
+      <div class="kpi"><div class="lbl">跨排重疊碼</div><div class="val">${overlapNums.length} 碼</div></div>
+      <div class="kpi"><div class="lbl">跨排重疊尾</div><div class="val">${overlapTails.length} 尾</div></div>
+      <div class="kpi"><div class="lbl">連動風險</div><div class="val">${riskBadge}</div></div>
+    </div>
+    <div class="muted">重疊號碼：<strong>${overlapNums.map(fmt2).join('、') || '無'}</strong>｜重疊尾數：<strong>${overlapTails.map(t => t + '尾').join('、') || '無'}</strong></div>
+    <div class="alert-overlap" style="margin-top:8px"><strong>跨排建議：</strong>${msg}</div>`;
+}
+
+// v9 優化 3：回測分頁加上「轉尾日（上期 0 命中）防守率與降支建議」
+const _origRenderBacktest = renderBacktest;
+renderBacktest = function() {
+  _origRenderBacktest();
+  const box = document.getElementById('turnTailDefenseOut');
+  if (!box || !Array.isArray(DRAWS) || DRAWS.length < 4) return;
+
+  const hits = [];
+  for (let i = Math.max(1, DRAWS.length - 30); i < DRAWS.length - 1; i++) {
+    const topTails = new Set(computeTailStats(DRAWS.slice(0, i+1), DRAWS[i].n).slice(0, 5).map(r => r.t));
+    const nxtTails = new Set(DRAWS[i+1].n.map(n => n % 10));
+    hits.push([...topTails].some(t => nxtTails.has(t)) ? 1 : 0);
+  }
+
+  let zeroStreakDays = 0, reboundHit = 0;
+  for (let i = 0; i < hits.length - 1; i++) {
+    if (hits[i] === 0) {
+      zeroStreakDays++;
+      if (hits[i + 1] === 1) reboundHit++;
+    }
+  }
+  const lastZero = hits.length ? hits[hits.length - 1] === 0 : false;
+  const reboundRate = zeroStreakDays ? (reboundHit / zeroStreakDays * 100).toFixed(1) : '0.0';
+
+  box.innerHTML = `<div class="alert-overlap">
+    <strong>轉尾日防守統計：</strong>近 30 期共出現 <strong>${zeroStreakDays}</strong> 次全槓龜（0 命中），隔日反彈命中 <strong>${reboundHit}</strong> 次（<strong>${reboundRate}%</strong>）。
+    ${lastZero ? '<span class="pill amber">最新期 0 命中</span> 建議下一期先降單位（如 0.3～0.5 支）控管。' : '<span class="pill teal">最新期有命中</span> 可維持原資金節奏。'}
+  </div>`;
+};
+
+document.getElementById('hcMainRowInput')?.addEventListener('input', renderDualRowOverlap);
+document.getElementById('hcSubRowInput')?.addEventListener('input', renderDualRowOverlap);
+document.getElementById('btnSyncHcRows')?.addEventListener('click', () => {
+  const mainEl = document.getElementById('hcMainRowInput');
+  const subEl = document.getElementById('hcSubRowInput');
+  const pillarVal = (document.getElementById('pillarInput')?.value || '').replace(/\n+/g, ' ').replace(/,/g, ' ');
+  const comboVal = document.getElementById('hcNumsInput')?.value || document.getElementById('comboNums')?.value || '';
+  if (mainEl) mainEl.value = pillarVal.trim() || '06 26 07 17 29 39 21 31';
+  if (subEl) subEl.value = comboVal.trim() || '06 36 17 39';
+  renderDualRowOverlap();
+});
+
+const _origRenderAllV9 = renderAll;
+renderAll = function() {
+  _origRenderAllV9();
+  renderDualRowOverlap();
+};
+renderDualRowOverlap();
 renderHcChipPicker();
 renderBetHealth();
 renderAll();
