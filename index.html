@@ -167,9 +167,9 @@
       <div class="row">
         <label>選擇日期：<input type="date" id="datePicker"></label>
         <span class="pill teal" id="dateInfo"></span>
-        <label>本週日子牌：<input type="text" id="manualDayCards" value="22 24 26" style="width:140px" placeholder="如 22 24 26"></label>
+        <label>本週日子牌：<input type="text" id="manualDayCards" value="" style="width:140px" placeholder="如 22 24 26"></label>
         <button class="secondary" type="button" id="btnApplyDayCards">鍵入</button>
-        <label>高雄週牌：<input type="text" id="kaohsiungCards" value="04 18 27" style="width:140px" placeholder="如 04 18 27"></label>
+        <label>高雄週牌：<input type="text" id="kaohsiungCards" value="" style="width:140px" placeholder="如 04 18 27"></label>
         <button class="secondary" type="button" id="btnApplyKhCards">鍵入</button>
         <button class="secondary" id="btnUseLatest">帶入最新期母號</button>
       </div>
@@ -356,6 +356,7 @@
   <section class="panel-tab" id="t6">
     <div class="card amber">
       <h2>模擬考回測（近 30 期逐期驗證・拖尾 Top 5 尾數命中率）</h2>
+      <div id="currentPredictOut" style="margin-bottom:14px"></div>
       <div id="backtestOut"></div>
     </div>
   </section>
@@ -991,6 +992,120 @@ function renderBacktest() {
       <div class="kpi"><div class="lbl">命中率</div><div class="val">${(total?hit/total*100:0).toFixed(1)}%</div></div>
     </div>
     <table><thead><tr><th>期別轉移</th><th>預測 Top 5 尾</th><th>實際開出</th><th>結果</th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
+
+  // 當期模擬預測（重新設計：獨立函數 + 容錯保護 + 分數明細）
+  renderCurrentPredict();
+}
+
+function renderCurrentPredict() {
+  const predEl = document.getElementById('currentPredictOut');
+  if (!predEl || !Array.isArray(DRAWS) || DRAWS.length === 0) return;
+
+  try {
+    const lastDraw = DRAWS[DRAWS.length - 1];
+    const nextId = Number(lastDraw.id) + 1;
+    const motherInputEl = document.getElementById('motherInput');
+    const dayInputEl = document.getElementById('manualDayCards');
+    const khInputEl = document.getElementById('kaohsiungCards');
+
+    const motherNums = motherInputEl ? parseNums(motherInputEl.value) : [];
+    const baseMother = motherNums.length ? motherNums : lastDraw.n;
+    const dayCards = dayInputEl ? parseNums(dayInputEl.value) : [];
+    const khCards = khInputEl ? parseNums(khInputEl.value) : [];
+
+    const recent30 = DRAWS.slice(-30);
+    const recent30Freq = Array(40).fill(0);
+    recent30.forEach(d => (d.n || []).forEach(n => { if (n >= 1 && n <= 39) recent30Freq[n]++; }));
+
+    const last5 = DRAWS.slice(-5);
+    const last5Drag = Array(40).fill(0);
+    last5.forEach(d => (d.n || []).forEach(n => (REF_DRAG[String(n)] || []).forEach(t => { if (t >= 1 && t <= 39) last5Drag[t]++; })));
+
+    const motherDrag = Array(40).fill(0);
+    baseMother.forEach(n => (REF_DRAG[String(n)] || []).forEach(t => { if (t >= 1 && t <= 39) motherDrag[t]++; }));
+
+    const lastSeen = Array(40).fill(DRAWS.length);
+    DRAWS.forEach((d, idx) => (d.n || []).forEach(n => { if (n >= 1 && n <= 39) lastSeen[n] = DRAWS.length - 1 - idx; }));
+
+    const tailStatsFull = computeTailStats(DRAWS, baseMother);
+    const tailStatsRecent = computeTailStats(DRAWS.slice(-31), baseMother);
+    const tailProbScore = Array(10).fill(0);
+    tailStatsFull.forEach(r => { tailProbScore[r.t] += r.condRate * 0.04; });
+    tailStatsRecent.forEach(r => { tailProbScore[r.t] += r.condRate * 0.06; });
+
+    const details = [];
+    for (let n = 1; n <= 39; n++) {
+      const mPts = motherDrag[n] * 3.0;
+      const l5Pts = last5Drag[n] * 2.0;
+      const r30Pts = recent30Freq[n] * 0.8;
+      const dPts = dayCards.includes(n) ? 3.5 : 0;
+      const kPts = khCards.includes(n) ? 3.0 : 0;
+      const ovPts = (dayCards.includes(n) && khCards.includes(n)) ? 4.0 : 0;
+      const tPts = tailProbScore[n % 10];
+      const gapPts = (lastSeen[n] >= 10 && lastSeen[n] <= 20) ? 1.5 : 0;
+      const total = mPts + l5Pts + r30Pts + dPts + kPts + ovPts + tPts + gapPts;
+      details.push({
+        n, total, mPts, l5Pts, r30Pts,
+        wkPts: dPts + kPts + ovPts,
+        tPts, gapPts,
+        gap: lastSeen[n],
+        inDay: dayCards.includes(n),
+        inKh: khCards.includes(n)
+      });
+    }
+
+    details.sort((a, b) => b.total - a.total || a.n - b.n);
+    const top5 = details.slice(0, 5);
+    const backup3 = details.slice(5, 8);
+    const topTailsStr = tailStatsRecent.slice(0, 5).map(r => r.t + '尾').join('、');
+
+    const top5Badges = top5.map(item =>
+      '<span class="pill teal" style="font-size:1.05rem;font-weight:700;padding:4px 12px">' + fmt2(item.n) +
+      ' <span style="font-size:0.75rem;opacity:0.85">(' + item.total.toFixed(1) + ')</span></span>'
+    ).join(' ');
+
+    const backupBadges = backup3.map(item =>
+      '<span class="pill hi" style="font-size:0.9rem">' + fmt2(item.n) + '</span>'
+    ).join(' ');
+
+    const detailRows = details.slice(0, 8).map((item, idx) => {
+      const tags = [];
+      if (item.inDay) tags.push('日子');
+      if (item.inKh) tags.push('高雄');
+      const role = idx < 5 ? '<span class="pill teal">預測5碼</span>' : '<span class="pill hi">備選</span>';
+      return '<tr>' +
+        '<td>' + (idx + 1) + '</td>' +
+        '<td><strong>' + fmt2(item.n) + '</strong> (' + (item.n % 10) + '尾) ' + role + '</td>' +
+        '<td><strong>' + item.total.toFixed(1) + '</strong></td>' +
+        '<td>' + item.mPts.toFixed(1) + ' / ' + item.l5Pts.toFixed(1) + '</td>' +
+        '<td>' + item.r30Pts.toFixed(1) + ' (遺漏' + item.gap + ')</td>' +
+        '<td>' + (tags.length ? tags.join('+') + ' (+' + item.wkPts.toFixed(1) + ')' : '-') + '</td>' +
+      '</tr>';
+    }).join('');
+
+    predEl.innerHTML =
+      '<div style="border:1px solid rgba(20,184,166,0.65);background:rgba(20,184,166,0.10);border-radius:10px;padding:14px">' +
+        '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px">' +
+          '<div><strong style="font-size:1.02rem;color:#ccfbf1">當期模擬預測（預估第 ' + nextId + ' 期・綜合權重）</strong>' +
+          ' <span class="muted">依據上一期 ' + lastDraw.id + '（' + lastDraw.d + '）母號 ' + baseMother.map(fmt2).join(' ') + '</span></div>' +
+          '<button type="button" class="teal" onclick="renderCurrentPredict()" style="padding:5px 10px;font-size:0.82rem">重新計算當期預測</button>' +
+        '</div>' +
+        '<div style="margin-bottom:8px"><strong>預測 5 碼：</strong> ' + top5Badges + '</div>' +
+        '<div style="margin-bottom:10px"><span class="muted"><strong>備選 3 碼：</strong></span> ' + backupBadges + '</div>' +
+        '<div class="muted" style="margin-bottom:10px">' +
+          '連動 1.雙權重抓牌 → 日子牌：<strong id="btDayCardsEcho" style="color:#fde68a">' + (dayCards.length ? dayCards.map(fmt2).join(' ') : '未鍵入') + '</strong>' +
+          '｜高雄週牌：<strong id="btKhCardsEcho" style="color:#fde68a">' + (khCards.length ? khCards.map(fmt2).join(' ') : '未鍵入') + '</strong>' +
+          '｜看好尾數：<strong>' + topTailsStr + '</strong>' +
+        '</div>' +
+        '<div style="overflow-x:auto">' +
+          '<table><thead><tr><th>排名</th><th>號碼</th><th>總分</th><th>母號/近5拖</th><th>近30熱度</th><th>週牌加權</th></tr></thead><tbody>' +
+          detailRows +
+          '</tbody></table>' +
+        '</div>' +
+      '</div>';
+  } catch (err) {
+    predEl.innerHTML = '<div class="alert-overlap">當期模擬預測計算時發生錯誤：' + String(err.message || err) + '</div>';
+  }
 }
 
 function renderBets() {
@@ -1095,6 +1210,7 @@ document.getElementById('tabBar').addEventListener('click', (e) => {
   document.querySelectorAll('.panel-tab').forEach(p => p.classList.remove('active'));
   btn.classList.add('active');
   document.getElementById(btn.dataset.tab).classList.add('active');
+  if (btn.dataset.tab === 't6') { renderBacktest(); }
 });
 
 document.getElementById('datePicker').addEventListener('change', (e) => renderWeekStrip(e.target.value));
@@ -1103,6 +1219,7 @@ function applyWeekCards() {
   renderWeight();
   renderAutoPick();
   renderCustomPick();
+  renderBacktest();
 }
 document.getElementById('manualDayCards').addEventListener('input', applyWeekCards);
 document.getElementById('kaohsiungCards').addEventListener('input', applyWeekCards);
