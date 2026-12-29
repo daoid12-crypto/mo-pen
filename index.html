@@ -142,11 +142,11 @@
       <h1>墨盤 539 v2.19（寶典對照版・手動損益＆自動期數＆坐車健檢）</h1>
       <div class="sub" id="statusBar">載入中...</div>
     </div>
-    <div class="badge">1 支 = 80 元｜二星80・三星320・四星1280｜內建 311 期</div>
+    <div class="badge" id="headerBadge">1 支 = 80 元｜二星80・三星320・四星1280｜載入中...</div>
   </header>
 
-  <div class="banner">
-    已內建合併版 311 期開獎底稿（115001 ～ 115311，2026-01-01 ～ 2026-12-25）。本機新增或匯入的紀錄會自動保存在瀏覽器 <code>localStorage</code>。
+  <div class="banner" id="mainBanner">
+    載入中...
   </div>
 
   <div class="tabs" id="tabBar">
@@ -507,9 +507,25 @@ function comb(n, k) {
 }
 
 function renderStatus() {
+  const first = DRAWS[0];
   const last = DRAWS[DRAWS.length - 1];
+  const total = DRAWS.length;
+  const builtinCount = BUILTIN_DRAWS.length;
+
   document.getElementById('statusBar').textContent =
-    `目前共 ${DRAWS.length} 期｜最新：${last.id}（${last.d}）開出 ${last.n.map(fmt2).join(' ')}`;
+    `目前共 ${total} 期｜最新：${last.id}（${last.d}）開出 ${last.n.map(fmt2).join(' ')}`;
+
+  const badgeEl = document.getElementById('headerBadge');
+  if (badgeEl) {
+    badgeEl.textContent = `1 支 = 80 元｜二星80・三星320・四星1280｜共 ${total} 期`;
+  }
+
+  const bannerEl = document.getElementById('mainBanner');
+  if (bannerEl) {
+    bannerEl.innerHTML =
+      `目前共有 <strong>${total} 期</strong> 開獎資料（${first.id} ～ ${last.id}，${first.d} ～ ${last.d}）。` +
+      `內建底稿為 ${builtinCount} 期，本機新增或匯入的紀錄會自動保存在瀏覽器 <code>localStorage</code>。`;
+  }
 }
 
 // 嚴格以每週一至週日計算（UTC 日期避免時區偏移）
