@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>墨盤 539 v2.18（寶典對照版・防轉尾＆雙排健檢）</title>
+<title>墨盤 539 v2.19（寶典對照版・手動損益＆自動期數＆坐車健檢）</title>
 <style>
   :root {
     --bg: #0c1220;
@@ -211,6 +211,13 @@
       <div id="carPickOut"></div>
       <div id="carPickCostOut" style="margin-top:8px"></div>
       <div id="carPickComment" class="alert-overlap" style="display:none"></div>
+      <div style="margin-top:12px;padding-top:10px;border-top:1px dashed var(--border)">
+        <div class="row">
+          <label>手動輸入坐車號碼：<input type="text" id="carManualInput" style="min-width:200px" placeholder="例如 04 19 34（1～5碼）"></label>
+          <button class="teal" type="button" id="btnCheckCarManual">判定健康度</button>
+        </div>
+        <div id="carManualHealthOut" style="margin-top:8px"></div>
+      </div>
     </div>
 
     <div class="card violet">
@@ -332,7 +339,7 @@
     <div class="card emerald">
       <h2>新增單期開獎 &amp; 備份還原</h2>
       <div class="row">
-        <input type="number" id="newId" placeholder="期別 115312" style="width:130px">
+        <label>期別（自動）：<input type="number" id="newId" readonly style="width:110px;opacity:0.85"></label>
         <input type="date" id="newDate">
         <input type="text" id="newNums" placeholder="5碼 如 01 05 12 23 34" style="width:220px">
         <button class="ok" id="btnAddDraw">加入並存檔</button>
@@ -366,77 +373,15 @@
   <!-- 7. 下注紀錄&損益 -->
   <section class="panel-tab" id="t7">
     <div class="card emerald">
-      <h2>下注紀錄 &amp; 損益（連碰／坐車・手動輸入號碼＋下注單位＋有無中獎及金額）</h2>
+      <h2>7. 下注紀錄 &amp; 損益（手動輸入號碼及金額・自動累計）</h2>
       <div class="row">
-        <input type="text" id="betNums" placeholder="號碼（如 04 06 19 或 04）" style="width:200px">
-        <select id="betType">
-          <option value="連碰">連碰</option>
-          <option value="坐車">坐車</option>
-        </select>
-        <span class="row" style="gap:6px">
-          <label><input type="checkbox" class="bet-k" value="2"> 二星</label>
-          <label><input type="checkbox" class="bet-k" value="3" checked> 三星</label>
-          <label><input type="checkbox" class="bet-k" value="4"> 四星</label>
-        </span>
-        <label>連碰下注單位：<select id="betComboUnits">
-          <option value="0.1">0.1 支</option>
-          <option value="0.2">0.2 支</option>
-          <option value="0.3">0.3 支</option>
-          <option value="0.4">0.4 支</option>
-          <option value="0.5">0.5 支</option>
-          <option value="0.6">0.6 支</option>
-          <option value="0.7">0.7 支</option>
-          <option value="0.8">0.8 支</option>
-          <option value="0.9">0.9 支</option>
-          <option value="1" selected>1 支</option>
-        </select></label>
-        <label>坐車下注單位：<select id="betCarUnits">
-          <option value="0.1">0.1 車</option>
-          <option value="0.2">0.2 車</option>
-          <option value="0.3">0.3 車</option>
-          <option value="0.4">0.4 車</option>
-          <option value="0.5">0.5 車</option>
-          <option value="0.6">0.6 車</option>
-          <option value="0.7">0.7 車</option>
-          <option value="0.8">0.8 車</option>
-          <option value="0.9">0.9 車</option>
-          <option value="1" selected>1 車</option>
-        </select></label>
+        <label>號碼：<input type="text" id="betNums" placeholder="如 04 06 19 或 04,14" style="width:200px"></label>
+        <label>下注金額（元）：<input type="number" id="betCostAmt" placeholder="如 1184" min="0" style="width:130px"></label>
         <label><input type="checkbox" id="betHit"> 有中獎</label>
-        <input type="number" id="betWinAmt" placeholder="中獎金額(元)" min="0" style="width:125px">
+        <label>中獎金額（元）：<input type="number" id="betWinAmt" placeholder="如 0" min="0" style="width:130px"></label>
         <button class="ok" id="btnAddBet">新增紀錄</button>
       </div>
       <div id="betOut" style="margin-top:12px"></div>
-    </div>
-
-    <div class="card violet">
-      <h2>立柱獨立下注紀錄 &amp; 損益（每行一柱・獨立計算碰數、成本與損益）</h2>
-      <div class="row" style="align-items:flex-start">
-        <textarea id="pillarBetCols" rows="3" placeholder="每行一柱，例如：&#10;04,14,24&#10;06,16,26&#10;19,29,39" style="width:240px"></textarea>
-        <div class="row">
-          <span class="row" style="gap:6px">
-            <label><input type="checkbox" class="pillar-bet-k" value="2" checked> 二星</label>
-            <label><input type="checkbox" class="pillar-bet-k" value="3"> 三星</label>
-            <label><input type="checkbox" class="pillar-bet-k" value="4"> 四星</label>
-          </span>
-          <label>立柱下注單位：<select id="betPillarUnits">
-            <option value="0.1">0.1 支</option>
-            <option value="0.2">0.2 支</option>
-            <option value="0.3">0.3 支</option>
-            <option value="0.4">0.4 支</option>
-            <option value="0.5">0.5 支</option>
-            <option value="0.6">0.6 支</option>
-            <option value="0.7">0.7 支</option>
-            <option value="0.8">0.8 支</option>
-            <option value="0.9">0.9 支</option>
-            <option value="1" selected>1 支</option>
-          </select></label>
-          <label><input type="checkbox" id="pillarBetHit"> 有中獎</label>
-          <input type="number" id="pillarBetWinAmt" placeholder="中獎金額(元)" min="0" style="width:125px">
-          <button class="violet" id="btnAddPillarBet">新增立柱紀錄</button>
-        </div>
-      </div>
-      <div id="pillarBetOut" style="margin-top:12px"></div>
     </div>
   </section>
 
@@ -1909,6 +1854,184 @@ renderAll = function() {
 renderDualRowOverlap();
 renderHcChipPicker();
 renderBetHealth();
+
+// v10 更新 1：第 5 頁期數自動更新（最新期 + 1）
+function syncNextDrawId() {
+  const el = document.getElementById('newId');
+  if (!el || !Array.isArray(DRAWS) || DRAWS.length === 0) return;
+  const last = DRAWS[DRAWS.length - 1];
+  el.value = String(Number(last.id) + 1);
+}
+
+// v10 更新 2：第 7 頁簡化為手動輸入號碼、下注金額、中獎金額，只做累計
+const STORAGE_KEY_BETS_SIMPLE = 'mopen_539_bets_simple_v219';
+let SIMPLE_BETS = JSON.parse(localStorage.getItem(STORAGE_KEY_BETS_SIMPLE) || '[]');
+
+renderBets = function() {
+  const out = document.getElementById('betOut');
+  if (!out) return;
+  let totalCost = 0, totalWin = 0;
+  const rows = SIMPLE_BETS.map((b, idx) => {
+    const c = Number(b.cost || 0);
+    const hit = Boolean(b.hit);
+    const w = hit ? Number(b.win || 0) : 0;
+    const net = w - c;
+    totalCost += c;
+    totalWin += w;
+    return `<tr>
+      <td>${b.date || '-'}</td>
+      <td>${b.nums || '-'}</td>
+      <td>${c.toLocaleString()} 元</td>
+      <td>${hit ? `<span class="pill teal">中獎 ${w.toLocaleString()} 元</span>` : '<span class="muted">未中</span>'}</td>
+      <td><strong>${net >= 0 ? '+' : ''}${net.toLocaleString()} 元</strong></td>
+      <td><button class="secondary" onclick="toggleSimpleBetHit(${idx})">切換中獎</button> <button class="secondary" onclick="delSimpleBet(${idx})">刪</button></td>
+    </tr>`;
+  }).join('');
+  const totalNet = totalWin - totalCost;
+  out.innerHTML = `
+    <div class="kpi-row" style="margin-bottom:10px">
+      <div class="kpi"><div class="lbl">累計總下注金額</div><div class="val">${totalCost.toLocaleString()} 元</div></div>
+      <div class="kpi"><div class="lbl">累計總中獎金額</div><div class="val">${totalWin.toLocaleString()} 元</div></div>
+      <div class="kpi"><div class="lbl">累計淨損益</div><div class="val">${totalNet >= 0 ? '+' : ''}${totalNet.toLocaleString()} 元</div></div>
+    </div>
+    <table><thead><tr><th>日期</th><th>號碼</th><th>下注金額</th><th>有無中獎/金額</th><th>單筆損益</th><th>操作</th></tr></thead><tbody>${rows || '<tr><td colspan="6" class="muted">尚無紀錄</td></tr>'}</tbody></table>`;
+};
+
+window.toggleSimpleBetHit = (i) => {
+  if (!SIMPLE_BETS[i]) return;
+  SIMPLE_BETS[i].hit = !SIMPLE_BETS[i].hit;
+  localStorage.setItem(STORAGE_KEY_BETS_SIMPLE, JSON.stringify(SIMPLE_BETS));
+  renderBets();
+};
+window.delSimpleBet = (i) => {
+  SIMPLE_BETS.splice(i, 1);
+  localStorage.setItem(STORAGE_KEY_BETS_SIMPLE, JSON.stringify(SIMPLE_BETS));
+  renderBets();
+};
+
+// Replace click handler for btnAddBet
+const oldBtnAddBet = document.getElementById('btnAddBet');
+if (oldBtnAddBet) {
+  const newBtn = oldBtnAddBet.cloneNode(true);
+  oldBtnAddBet.parentNode.replaceChild(newBtn, oldBtnAddBet);
+  newBtn.addEventListener('click', () => {
+    const nums = (document.getElementById('betNums')?.value || '').trim() || '未填碼';
+    const cost = Math.max(0, Number(document.getElementById('betCostAmt')?.value || 0));
+    const hit = Boolean(document.getElementById('betHit')?.checked);
+    const win = hit ? Math.max(0, Number(document.getElementById('betWinAmt')?.value || 0)) : 0;
+    const date = getTodayIso();
+    SIMPLE_BETS.push({ date, nums, cost, hit, win });
+    localStorage.setItem(STORAGE_KEY_BETS_SIMPLE, JSON.stringify(SIMPLE_BETS));
+    document.getElementById('betNums').value = '';
+    document.getElementById('betCostAmt').value = '';
+    document.getElementById('betWinAmt').value = '';
+    document.getElementById('betHit').checked = false;
+    renderBets();
+  });
+}
+
+// v10 更新 3：第 1 頁「電腦自動挑選坐車號碼推薦專區」手動輸入號碼＋健康度判定與建議
+function renderCarManualHealth() {
+  const out = document.getElementById('carManualHealthOut');
+  if (!out || !Array.isArray(DRAWS) || DRAWS.length === 0) return;
+  const nums = Array.from(new Set(parseNums(document.getElementById('carManualInput')?.value || ''))).slice(0, 5);
+  if (!nums.length) {
+    out.innerHTML = '<div class="muted">輸入 1～5 個坐車號碼後，系統會判定健康度並提供建議。</div>';
+    return;
+  }
+
+  const lastDraw = DRAWS[DRAWS.length - 1];
+  const motherNums = parseNums(document.getElementById('motherInput')?.value || '');
+  const baseMother = motherNums.length ? motherNums : lastDraw.n;
+  const dayCards = parseNums(document.getElementById('manualDayCards')?.value || '');
+  const khCards = parseNums(document.getElementById('kaohsiungCards')?.value || '');
+
+  const recent30 = DRAWS.slice(-30);
+  const freq30 = Array(40).fill(0);
+  recent30.forEach(d => d.n.forEach(n => freq30[n]++));
+
+  const last5 = DRAWS.slice(-5);
+  const drag5 = Array(40).fill(0);
+  last5.forEach(d => d.n.forEach(n => (REF_DRAG[String(n)] || []).forEach(t => drag5[t]++)));
+
+  const motherDrag = Array(40).fill(0);
+  baseMother.forEach(n => (REF_DRAG[String(n)] || []).forEach(t => motherDrag[t]++));
+
+  const lastSeen = Array(40).fill(DRAWS.length);
+  DRAWS.forEach((d, idx) => d.n.forEach(n => { lastSeen[n] = DRAWS.length - 1 - idx; }));
+
+  const details = nums.map(n => {
+    const mHit = motherDrag[n] > 0;
+    const d5Hit = drag5[n] > 0;
+    const dayHit = dayCards.includes(n);
+    const khHit = khCards.includes(n);
+    const dualWeek = dayHit && khHit;
+    const gap = lastSeen[n];
+    const f30 = freq30[n];
+
+    let s = 40;
+    if (mHit) s += 16;
+    if (d5Hit) s += 12;
+    if (dayHit) s += 12;
+    if (khHit) s += 10;
+    if (dualWeek) s += 8;
+    if (f30 >= 5) s += 8; else if (f30 >= 3) s += 4;
+    if (gap >= 10 && gap <= 20) s += 6;
+    if (gap === 0 && !dualWeek) s -= 10;
+    s = Math.max(15, Math.min(98, Math.round(s)));
+
+    const tags = [];
+    if (mHit) tags.push('母號拖');
+    if (d5Hit) tags.push('近5拖');
+    if (dayHit) tags.push('日子牌');
+    if (khHit) tags.push('高雄牌');
+    if (gap === 0 && !dualWeek) tags.push('剛開降溫');
+    if (!tags.length) tags.push('一般');
+    return { n, s, gap, f30, tags };
+  });
+
+  const avgScore = Math.round(details.reduce((a, b) => a + b.s, 0) / details.length);
+  const tailMap = new Map();
+  nums.forEach(n => { const t = n % 10; tailMap.set(t, (tailMap.get(t) || 0) + 1); });
+  const dupTails = [...tailMap.entries()].filter(([, c]) => c > 1).map(([t]) => `${t}尾`);
+
+  let level = '偏低（風險高）', cls = 'rose';
+  if (avgScore >= 72) { level = '健康（良好）'; cls = 'teal'; }
+  else if (avgScore >= 55) { level = '尚可（中等）'; cls = 'amber'; }
+
+  const tips = [];
+  if (details.some(d => d.gap === 0)) tips.push('含有上期剛開號碼，留意連莊熄火風險');
+  if (dupTails.length) tips.push(`同尾集中（${dupTails.join('、')}），建議分散尾數`);
+  if (avgScore >= 72) tips.push('訊號齊全，可採 0.3～0.5 車為主軸控管');
+  else if (avgScore >= 55) tips.push('建議挑分數最高 1～2 碼小車試水溫');
+  else tips.push('拖牌與週牌共振偏弱，建議換碼或先觀望');
+
+  const rows = details.map(d => `<tr>
+    <td><strong>${fmt2(d.n)}</strong> (${d.n % 10}尾)</td>
+    <td><strong>${d.s}</strong> 分</td>
+    <td>近30期 ${d.f30} 次 / 遺漏 ${d.gap} 期</td>
+    <td>${d.tags.join('、')}</td>
+  </tr>`).join('');
+
+  out.innerHTML = `
+    <div class="alert-overlap" style="margin-top:0">
+      <strong>手動坐車健檢：</strong>健康度 <strong>${avgScore} / 100</strong> <span class="pill ${cls}">${level}</span><br>
+      <strong>建議：</strong>${tips.join('；')}
+    </div>
+    <table style="margin-top:6px"><thead><tr><th>號碼</th><th>健康分</th><th>熱度/遺漏</th><th>訊號</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+document.getElementById('btnCheckCarManual')?.addEventListener('click', renderCarManualHealth);
+document.getElementById('carManualInput')?.addEventListener('input', renderCarManualHealth);
+
+const _origRenderAllV10 = renderAll;
+renderAll = function() {
+  _origRenderAllV10();
+  syncNextDrawId();
+  renderCarManualHealth();
+};
+syncNextDrawId();
+renderCarManualHealth();
 renderAll();
 </script>
 </body>
