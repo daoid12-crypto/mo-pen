@@ -139,7 +139,7 @@
 <div class="wrap">
   <header>
     <div>
-      <h1>墨盤 539 v2.17（寶典對照版）</h1>
+      <h1>墨盤 539 v2.19（寶典對照版・手動損益＆自動期數＆坐車健檢）</h1>
       <div class="sub" id="statusBar">載入中...</div>
     </div>
     <div class="badge">1 支 = 80 元｜二星80・三星320・四星1280｜內建 311 期</div>
@@ -453,6 +453,8 @@
         </div>
         <div id="hcDualOverlapOut"></div>
       </div>
+      <!-- v11 結構健檢補丁輸出區 -->
+      <div id="mopenV11DiagOut" style="margin-top:14px;padding-top:12px;border-top:1px dashed var(--border)"></div>
     </div>
   </section>
 </div>
@@ -763,6 +765,7 @@ window.toggleChip = (n) => {
   document.getElementById('customPickInput').value = cur.map(fmt2).join(' ');
   renderChipPicker();
   renderCustomPick();
+  if (typeof renderMopenV11Diagnostics === 'function') renderMopenV11Diagnostics();
 };
 
 function renderCustomPick() {
@@ -989,7 +992,6 @@ function renderBacktest() {
     </div>
     <table><thead><tr><th>期別轉移</th><th>預測 Top 5 尾</th><th>實際開出</th><th>結果</th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
 
-  // 當期模擬預測（重新設計：獨立函數 + 容錯保護 + 分數明細）
   renderCurrentPredict();
 }
 
@@ -1209,6 +1211,7 @@ document.getElementById('tabBar').addEventListener('click', (e) => {
   btn.classList.add('active');
   document.getElementById(btn.dataset.tab).classList.add('active');
   if (btn.dataset.tab === 't6') { renderBacktest(); }
+  if (btn.dataset.tab === 't9' && typeof renderMopenV11Diagnostics === 'function') { renderMopenV11Diagnostics(); }
 });
 
 document.getElementById('datePicker').addEventListener('change', (e) => renderWeekStrip(e.target.value));
@@ -1227,14 +1230,20 @@ document.getElementById('btnUseLatest').addEventListener('click', () => {
   const last = DRAWS[DRAWS.length - 1];
   document.getElementById('motherInput').value = last.n.map(fmt2).join(' ');
   renderWeight(); renderAutoPick(); renderCustomPick();
+  if (typeof renderMopenV11Diagnostics === 'function') renderMopenV11Diagnostics();
 });
 document.getElementById('btnCalcWeight').addEventListener('click', renderWeight);
 document.getElementById('btnAutoPick').addEventListener('click', renderAutoPick);
-document.getElementById('customPickInput').addEventListener('input', () => { renderChipPicker(); renderCustomPick(); });
+document.getElementById('customPickInput').addEventListener('input', () => {
+  renderChipPicker();
+  renderCustomPick();
+  if (typeof renderMopenV11Diagnostics === 'function') renderMopenV11Diagnostics();
+});
 document.getElementById('btnCheckCustom').addEventListener('click', renderCustomPick);
 document.getElementById('btnClearCustom').addEventListener('click', () => {
   document.getElementById('customPickInput').value = '';
   renderChipPicker(); renderCustomPick();
+  if (typeof renderMopenV11Diagnostics === 'function') renderMopenV11Diagnostics();
 });
 document.getElementById('btnSyncCombo').addEventListener('click', () => {
   document.getElementById('comboNums').value = document.getElementById('customPickInput').value;
@@ -1244,7 +1253,6 @@ document.getElementById('btnSyncCombo').addEventListener('click', () => {
 document.getElementById('btnSyncPillar').addEventListener('click', () => {
   const picks = Array.from(new Set(parseNums(document.getElementById('customPickInput').value))).slice(0, 8);
   if (picks.length < 2) { alert('請至少選擇 2 個號碼再送往立柱試算'); return; }
-  // 依尾數分組（同尾優先放同一柱，避免互咬），再每 2 碼拆成一柱
   const byTail = new Map();
   picks.forEach(n => {
     const t = n % 10;
@@ -1480,6 +1488,7 @@ window.toggleHcChip = (n) => {
   }
   renderHcChipPicker();
   renderBetHealth();
+  if (typeof renderMopenV11Diagnostics === 'function') renderMopenV11Diagnostics();
 };
 
 function syncHcModeUI() {
@@ -1493,6 +1502,7 @@ function syncHcModeUI() {
   }
   renderHcChipPicker();
   renderBetHealth();
+  if (typeof renderMopenV11Diagnostics === 'function') renderMopenV11Diagnostics();
 }
 
 function renderBetHealth() {
@@ -1540,7 +1550,6 @@ function renderBetHealth() {
     return;
   }
 
-  // 逐碼評分（0~100）
   const perNum = nums.map(n => {
     const t = n % 10;
     const mHit = motherDrag[n] > 0;
@@ -1571,7 +1580,6 @@ function renderBetHealth() {
     return { n, t, s, f30, gap, tRate, tags };
   });
 
-  // 結構檢查：同尾互咬、柱內互咬、碰數規模
   const tailMap = new Map();
   nums.forEach(n => {
     const t = n % 10;
@@ -1639,8 +1647,16 @@ function renderBetHealth() {
 }
 
 document.querySelectorAll('.hc-type').forEach(el => el.addEventListener('change', syncHcModeUI));
-document.getElementById('hcNumsInput')?.addEventListener('input', () => { renderHcChipPicker(); renderBetHealth(); });
-document.getElementById('hcPillarInput')?.addEventListener('input', () => { renderHcChipPicker(); renderBetHealth(); });
+document.getElementById('hcNumsInput')?.addEventListener('input', () => {
+  renderHcChipPicker();
+  renderBetHealth();
+  if (typeof renderMopenV11Diagnostics === 'function') renderMopenV11Diagnostics();
+});
+document.getElementById('hcPillarInput')?.addEventListener('input', () => {
+  renderHcChipPicker();
+  renderBetHealth();
+  if (typeof renderMopenV11Diagnostics === 'function') renderMopenV11Diagnostics();
+});
 document.getElementById('hcActiveCol')?.addEventListener('change', renderHcChipPicker);
 document.getElementById('btnAddPillarCol')?.addEventListener('click', () => {
   const ta = document.getElementById('hcPillarInput');
@@ -1656,12 +1672,16 @@ document.getElementById('btnAddPillarCol')?.addEventListener('click', () => {
   sel.value = opt.value;
   renderHcChipPicker();
 });
-document.getElementById('btnRunBetHealth')?.addEventListener('click', renderBetHealth);
+document.getElementById('btnRunBetHealth')?.addEventListener('click', () => {
+  renderBetHealth();
+  if (typeof renderMopenV11Diagnostics === 'function') renderMopenV11Diagnostics();
+});
 document.getElementById('btnClearBetHealth')?.addEventListener('click', () => {
   document.getElementById('hcNumsInput').value = '';
   document.getElementById('hcPillarInput').value = '';
   renderHcChipPicker();
   renderBetHealth();
+  if (typeof renderMopenV11Diagnostics === 'function') renderMopenV11Diagnostics();
 });
 
 const _origRenderAll = renderAll;
@@ -1677,7 +1697,6 @@ function selectDiversifiedTop(candidates, count = 5, minTails = 4, maxSameTail =
   const tailCounts = Array(10).fill(0);
   const used = new Set();
 
-  // 第一輪：優先挑高分且不超過同尾上限、盡量湊齊不同尾數
   for (const item of candidates) {
     if (picked.length >= count) break;
     const t = item.n % 10;
@@ -1690,7 +1709,6 @@ function selectDiversifiedTop(candidates, count = 5, minTails = 4, maxSameTail =
     used.add(item.n);
   }
 
-  // 第二輪：若未滿 count，放寬新尾數限制但仍守 maxSameTail
   for (const item of candidates) {
     if (picked.length >= count) break;
     if (used.has(item.n)) continue;
@@ -1701,7 +1719,6 @@ function selectDiversifiedTop(candidates, count = 5, minTails = 4, maxSameTail =
     used.add(item.n);
   }
 
-  // 第三輪：極端情況補齊
   for (const item of candidates) {
     if (picked.length >= count) break;
     if (used.has(item.n)) continue;
@@ -1911,7 +1928,6 @@ window.delSimpleBet = (i) => {
   renderBets();
 };
 
-// Replace click handler for btnAddBet
 const oldBtnAddBet = document.getElementById('btnAddBet');
 if (oldBtnAddBet) {
   const newBtn = oldBtnAddBet.cloneNode(true);
@@ -2032,6 +2048,123 @@ renderAll = function() {
   syncNextDrawId();
   renderCarManualHealth();
 };
+
+// v11 結構健檢整合（只新增 #t9 健檢區塊，不更動原有邏輯與介面）
+function getV11DrawStreaks(drawList) {
+  const streaks = {};
+  if (!Array.isArray(drawList) || drawList.length === 0) return streaks;
+  for (let num = 1; num <= 39; num++) {
+    let count = 0;
+    for (let i = drawList.length - 1; i >= 0; i--) {
+      const nums = Array.isArray(drawList[i]?.n) ? drawList[i].n : [];
+      if (nums.includes(num)) count++;
+      else break;
+    }
+    if (count >= 2) streaks[num] = count;
+  }
+  return streaks;
+}
+
+function renderMopenV11Diagnostics() {
+  const out = document.getElementById('mopenV11DiagOut');
+  if (!out || !Array.isArray(DRAWS) || DRAWS.length === 0) return;
+
+  try {
+    // 優先讀取 #t9 目前選號；若為空則退回 #t1 手動自選或最新一期母號
+    let selected = typeof getHcSelectedNums === 'function' ? getHcSelectedNums() : [];
+    if (!selected.length) {
+      selected = Array.from(new Set(parseNums(document.getElementById('customPickInput')?.value || '')));
+    }
+    if (!selected.length) {
+      selected = Array.from(new Set(parseNums(document.getElementById('motherInput')?.value || '')));
+    }
+    selected = Array.from(new Set(selected)).filter(n => n >= 1 && n <= 39).sort((a, b) => a - b);
+
+    // 1. 四區間空城警示（01–09 / 10–19 / 20–29 / 30–39，不設 30–39 上限）
+    const zones = { '01–09': 0, '10–19': 0, '20–29': 0, '30–39': 0 };
+    selected.forEach(n => {
+      if (n <= 9) zones['01–09']++;
+      else if (n <= 19) zones['10–19']++;
+      else if (n <= 29) zones['20–29']++;
+      else zones['30–39']++;
+    });
+    const emptyZones = Object.entries(zones).filter(([, v]) => v === 0).map(([k]) => `${k} 空城`);
+    const zoneAlertHtml = emptyZones.length
+      ? `<span class="pill amber">黃燈：${emptyZones.join('、')}</span>`
+      : `<span class="pill teal">綠燈：四區間皆有覆蓋</span>`;
+
+    // 2. 尾數覆蓋率（X/10）與近 10 期前二熱尾
+    const coveredTails = new Set(selected.map(n => n % 10));
+    const missingTails = [];
+    for (let t = 0; t <= 9; t++) {
+      if (!coveredTails.has(t)) missingTails.push(`${t}尾`);
+    }
+    const recent10 = DRAWS.slice(-10);
+    const tailCounts = Array(10).fill(0);
+    recent10.forEach(d => (d.n || []).forEach(n => { tailCounts[n % 10]++; }));
+    const top2Tails = tailCounts
+      .map((cnt, tail) => ({ tail, cnt }))
+      .sort((a, b) => b.cnt - a.cnt || a.tail - b.tail)
+      .slice(0, 2);
+
+    // 3. 近 10 期連號頻率提示燈（>= 3 期亮警示燈）
+    let consecDraws = 0;
+    recent10.forEach(d => {
+      const sorted = [...(d.n || [])].sort((a, b) => a - b);
+      for (let i = 0; i < sorted.length - 1; i++) {
+        if (sorted[i + 1] - sorted[i] === 1) {
+          consecDraws++;
+          break;
+        }
+      }
+    });
+    const consecBadge = consecDraws >= 3
+      ? `<span class="pill amber">警示燈：近 10 期 ${consecDraws} 期含連號</span>`
+      : `<span class="pill">常態：近 10 期 ${consecDraws} 期含連號</span>`;
+
+    // 4. 連莊分級降溫（連開 2 期＝熱碼觀察，連開 3 期以上＝降權冷卻）
+    const streaks = getV11DrawStreaks(DRAWS);
+    const watch2 = [];
+    const cool3 = [];
+    Object.entries(streaks).forEach(([num, cnt]) => {
+      const n = Number(num);
+      if (cnt === 2) watch2.push(n);
+      else if (cnt >= 3) cool3.push(n);
+    });
+    const selectedSet = new Set(selected);
+    const hitWatch2 = watch2.filter(n => selectedSet.has(n));
+    const hitCool3 = cool3.filter(n => selectedSet.has(n));
+
+    const zoneText = Object.entries(zones).map(([k, v]) => `${k}:${v}`).join(' / ');
+
+    out.innerHTML = `
+      <h3 style="margin:0 0 8px">v11 結構健檢補丁（33期實測規則・不更動原有計算）</h3>
+      <div class="kpi-row" style="margin-bottom:8px">
+        <div class="kpi"><div class="lbl">區間分布</div><div class="val" style="font-size:0.95rem">${zoneText}</div></div>
+        <div class="kpi"><div class="lbl">尾數覆蓋率</div><div class="val">${coveredTails.size}/10</div></div>
+        <div class="kpi"><div class="lbl">近 10 期前二熱尾</div><div class="val" style="font-size:0.95rem">${top2Tails.map(x => `${x.tail}尾(${x.cnt})`).join('、')}</div></div>
+        <div class="kpi"><div class="lbl">連號頻率燈</div><div class="val" style="font-size:0.92rem">${consecBadge}</div></div>
+      </div>
+      <div class="alert-overlap" style="margin-top:0">
+        <div><strong>1. 區間空城警示：</strong>${zoneAlertHtml} <span class="muted">（30–39 不設硬上限）</span></div>
+        <div style="margin-top:4px"><strong>2. 未覆蓋尾數：</strong>${missingTails.length ? missingTails.join('、') : '10 尾全覆蓋'}</div>
+        <div style="margin-top:4px"><strong>4. 連莊分級降溫：</strong>
+          <span class="pill amber">連開2期觀察：${watch2.map(fmt2).join(' ') || '無'}</span>
+          <span class="pill rose">連開3期降權：${cool3.map(fmt2).join(' ') || '無'}</span>
+          <span class="muted">｜本單命中觀察：${hitWatch2.map(fmt2).join(' ') || '無'}、命中降權：${hitCool3.map(fmt2).join(' ') || '無'}</span>
+        </div>
+      </div>`;
+  } catch (err) {
+    out.innerHTML = `<div class="alert-overlap">v11 健檢更新失敗：${String(err.message || err)}</div>`;
+  }
+}
+
+const _origRenderAllV11 = renderAll;
+renderAll = function() {
+  _origRenderAllV11();
+  renderMopenV11Diagnostics();
+};
+
 syncNextDrawId();
 renderCarManualHealth();
 renderAll();
