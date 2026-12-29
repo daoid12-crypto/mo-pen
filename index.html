@@ -1139,6 +1139,8 @@ window.toggleBetHit = (i) => {
 };
 window.delBet = (i) => { BETS.splice(i,1); localStorage.setItem(STORAGE_KEY_BETS, JSON.stringify(BETS)); renderBets(); };
 function renderPillarBets() {
+  const _pOut = document.getElementById('pillarBetOut');
+  if (!_pOut) return;
   let cost = 0, win = 0;
   const rows = PILLAR_BETS.map((b, idx) => {
     const c = Number(b.cost || 0);
@@ -1156,7 +1158,7 @@ function renderPillarBets() {
       <td><button class="secondary" onclick="togglePillarBetHit(${idx})">切換中獎</button> <button class="secondary" onclick="delPillarBet(${idx})">刪</button></td>
     </tr>`;
   }).join('');
-  document.getElementById('pillarBetOut').innerHTML = `
+  _pOut.innerHTML = `
     <div class="kpi-row" style="margin-bottom:10px">
       <div class="kpi"><div class="lbl">立柱總成本</div><div class="val">${cost.toLocaleString()} 元</div></div>
       <div class="kpi"><div class="lbl">立柱中獎金額</div><div class="val">${win.toLocaleString()} 元</div></div>
@@ -1344,7 +1346,7 @@ document.getElementById('btnReset311').addEventListener('click', () => {
   document.getElementById('ioMsg').textContent = '已還原內建 311 期底稿';
 });
 
-document.getElementById('btnAddBet').addEventListener('click', () => {
+if (document.getElementById('betType') && document.getElementById('btnAddBet')) document.getElementById('btnAddBet').addEventListener('click', () => {
   const rawNums = document.getElementById('betNums').value.trim();
   const parsedNums = Array.from(new Set(parseNums(rawNums)));
   const nums = parsedNums.map(fmt2).join(' ') || '未填碼';
@@ -1381,7 +1383,7 @@ document.getElementById('btnAddBet').addEventListener('click', () => {
   renderBets();
 });
 
-document.getElementById('btnAddPillarBet').addEventListener('click', () => {
+document.getElementById('btnAddPillarBet')?.addEventListener('click', () => {
   const rawCols = document.getElementById('pillarBetCols').value.trim();
   const cols = rawCols.split(/\n+/).map(line => Array.from(new Set(parseNums(line)))).filter(arr => arr.length > 0);
   if (cols.length < 2) { alert('立柱至少需要 2 柱（每行一柱）'); return; }
