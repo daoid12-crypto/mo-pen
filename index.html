@@ -450,6 +450,9 @@
           <label>主單號碼：<input type="text" id="hcMainRowInput" style="min-width:220px" placeholder="例如 06 26 07 17 29 39 21 31"></label>
           <label>副單號碼：<input type="text" id="hcSubRowInput" style="min-width:220px" placeholder="例如 06 36 17 39"></label>
           <button class="secondary" type="button" id="btnSyncHcRows">帶入目前健檢/立柱</button>
+          <button class="secondary" type="button" id="btnClearHcMainRow">清空主單</button>
+          <button class="secondary" type="button" id="btnClearHcSubRow">清空副單</button>
+          <button class="secondary" type="button" id="btnSwapHcRows">主副互換</button>
         </div>
         <div id="hcDualOverlapOut"></div>
       </div>
@@ -1872,13 +1875,59 @@ renderBacktest = function() {
 document.getElementById('hcMainRowInput')?.addEventListener('input', renderDualRowOverlap);
 document.getElementById('hcSubRowInput')?.addEventListener('input', renderDualRowOverlap);
 document.getElementById('btnSyncHcRows')?.addEventListener('click', () => {
-  const mainEl = document.getElementById('hcMainRowInput');
-  const subEl = document.getElementById('hcSubRowInput');
-  const pillarVal = (document.getElementById('pillarInput')?.value || '').replace(/\n+/g, ' ').replace(/,/g, ' ');
-  const comboVal = document.getElementById('hcNumsInput')?.value || document.getElementById('comboNums')?.value || '';
-  if (mainEl) mainEl.value = pillarVal.trim() || '06 26 07 17 29 39 21 31';
-  if (subEl) subEl.value = comboVal.trim() || '06 36 17 39';
-  renderDualRowOverlap();
+  // 韌性查找主/副單輸入框，避免 ID 命名差異造成失效
+  const mainEl = document.getElementById('hcMainRowInput') || document.getElementById('crossMainInput');
+  const subEl = document.getElementById('hcSubRowInput') || document.getElementById('crossSubInput');
+  if (!mainEl || !subEl) return;
+
+  // 韌性查找立柱與連碰來源，優先讀取現有填值
+  const pillarSourceEl = document.getElementById('hcPillarInput') || document.getElementById('pillarInput');
+  const comboSourceEl = document.getElementById('hcNumsInput') || document.getElementById('comboNums') || document.getElementById('comboInput');
+  const pillarVal = (pillarSourceEl?.value || '').replace(/\n+/g, ' ').replace(/,/g, ' ').trim();
+  const comboVal = (comboSourceEl?.value || '').trim();
+
+  // 若主單或副單已有內容，先詢問是否只補齊空白欄位；取消則完全不動
+  const hasExisting = mainEl.value.trim() !== '' || subEl.value.trim() !== '';
+  if (hasExisting) {
+    const ok = window.confirm('主單或副單已有號碼，要只補齊空白欄位嗎？（取消則完全不動）');
+    if (!ok) return;
+  }
+
+  // 只填補空白欄位，絕不覆蓋使用者已輸入的號碼
+  if (!mainEl.value.trim() && pillarVal) {
+    mainEl.value = pillarVal;
+  }
+  if (!subEl.value.trim() && comboVal) {
+    subEl.value = comboVal;
+  }
+
+  if (typeof renderDualRowOverlap === 'function') renderDualRowOverlap();
+  if (typeof renderCrossOverlap === 'function') renderCrossOverlap();
+});
+
+// 快捷操作：清空主單、清空副單、主副互換（皆安全重繪跨排重疊）
+document.getElementById('btnClearHcMainRow')?.addEventListener('click', () => {
+  const mainEl = document.getElementById('hcMainRowInput') || document.getElementById('crossMainInput');
+  if (!mainEl) return;
+  mainEl.value = '';
+  if (typeof renderDualRowOverlap === 'function') renderDualRowOverlap();
+});
+
+document.getElementById('btnClearHcSubRow')?.addEventListener('click', () => {
+  const subEl = document.getElementById('hcSubRowInput') || document.getElementById('crossSubInput');
+  if (!subEl) return;
+  subEl.value = '';
+  if (typeof renderDualRowOverlap === 'function') renderDualRowOverlap();
+});
+
+document.getElementById('btnSwapHcRows')?.addEventListener('click', () => {
+  const mainEl = document.getElementById('hcMainRowInput') || document.getElementById('crossMainInput');
+  const subEl = document.getElementById('hcSubRowInput') || document.getElementById('crossSubInput');
+  if (!mainEl || !subEl) return;
+  const temp = mainEl.value;
+  mainEl.value = subEl.value;
+  subEl.value = temp;
+  if (typeof renderDualRowOverlap === 'function') renderDualRowOverlap();
 });
 
 const _origRenderAllV9 = renderAll;
