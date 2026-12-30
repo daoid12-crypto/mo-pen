@@ -311,6 +311,7 @@
           </label>
           <label>自訂/覆蓋中獎金額（元）：<input type="number" id="pillarWin" value="0" min="0" style="width:115px"></label> <label><input type="checkbox" id="pillarAutoEst" checked> 自動帶入預估中獎金額（二星5,300/三星57,000/四星750,000）</label>
           <button class="violet" id="btnPillar">計算立柱組數</button>
+          <button class="teal" type="button" id="btnPresetDual">常用雙單對帳(1,592元)</button>
         </div>
       </div>
       <div id="pillarOut" style="margin-top:12px"></div>
@@ -1005,9 +1006,18 @@ function renderBacktest() {
     totalStrictScore += periodScore;
     total++;
     const badgeCls = periodScore === 100 ? 'teal' : (periodScore >= 60 ? 'amber' : 'rose');
+    // ±1 鄰號擦邊球輕提示（以當期前 5 推薦尾數對應的上一期母號鄰號做輔助參考）
+    const adjHits = [];
+    const prevSet = new Set(DRAWS[i].n);
+    nxt.n.forEach(num => {
+      if (!prevSet.has(num) && (prevSet.has(num - 1) || prevSet.has(num + 1))) {
+        adjHits.push(fmt2(num));
+      }
+    });
+    const adjNote = adjHits.length ? `<div class="muted" style="font-size:0.76rem;margin-top:2px">鄰號擦邊(±1)：${adjHits.join('、')}</div>` : '';
     const badge = matched.length
-      ? `<span class="pill ${badgeCls}">中 ${matched.join('、')}尾（${periodScore}%）</span>`
-      : '<span class="muted">未中（0%）</span>';
+      ? `<span class="pill ${badgeCls}">中 ${matched.join('、')}尾（${periodScore}%）</span>${adjNote}`
+      : `<span class="muted">未中（0%）</span>${adjNote}`;
     rows.unshift(`<tr>
       <td>${DRAWS[i].id} → ${nxt.id}（${nxt.d}）</td>
       <td>${[...topTails].map(t=>t+'尾').join('、')}</td>
@@ -1317,6 +1327,23 @@ document.getElementById('comboUnits').addEventListener('change', renderCombo);
 document.getElementById('comboWin').addEventListener('input', renderCombo);
 document.getElementById('comboAutoEst').addEventListener('change', renderCombo);
 document.getElementById('btnPillar').addEventListener('click', renderPillar);
+document.getElementById('btnPresetDual')?.addEventListener('click', () => {
+  const out = document.getElementById('pillarOut');
+  const mainCost = 48 * 0.3 * 80; // 4柱每柱2碼 三四立柱×0.3 @ 80元 = 1,152
+  const subCost = (6 + 4 + 1) * 0.5 * 80; // 4碼連碰 二三四×0.5 @ 80元 = 440
+  const total = mainCost + subCost;
+  const presetBox = document.createElement('div');
+  presetBox.className = 'alert-overlap';
+  presetBox.style.marginTop = '10px';
+  presetBox.innerHTML = `<strong>常用雙單預算對帳（80 元/碰・不坐車）：</strong>` +
+    `主單立柱（三四×0.3，48碰）= <strong>${mainCost.toLocaleString()} 元</strong> ｜ ` +
+    `副單連碰（二三四×0.5，11碰）= <strong>${subCost.toLocaleString()} 元</strong> ｜ ` +
+    `合計 = <strong>${total.toLocaleString()} 元</strong>`;
+  const existing = document.getElementById('dualPresetSummary');
+  if (existing) existing.remove();
+  presetBox.id = 'dualPresetSummary';
+  out.appendChild(presetBox);
+});
 document.querySelectorAll('.pillar-k').forEach(el => el.addEventListener('change', renderPillar));
 document.getElementById('pillarUnits').addEventListener('change', renderPillar);
 document.getElementById('pillarWin').addEventListener('input', renderPillar);
@@ -1842,7 +1869,9 @@ function renderDualRowOverlap() {
     msg = '雙排高度連動，若重疊尾數未開出將同步熄火，建議改拆副單尾數或縮減支數。';
   } else if (overlapNums.length >= 1 || overlapTails.length >= 2) {
     riskBadge = '<span class="pill amber">中度連動</span>';
-    msg = '兩排有部分重疊，建議把其中一組改接冷尾或遺漏反彈碼。';
+    msg = overlapNums.length === 1
+      ? '交集碼僅 1 碼（單軸配置），建議副單保留二星兜底，勿輕易加碼坐車。'
+      : '兩排有部分重疊，建議把其中一組改接冷尾或遺漏反彈碼。';
   }
 
   out.innerHTML = `
