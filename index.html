@@ -985,17 +985,29 @@ function renderHistoryTable() {
     `<table><thead><tr><th>期別</th><th>日期</th><th>開獎號碼</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 
+function getStrictTailScore(hitCount) {
+  if (hitCount <= 0) return 0;   // 中 0 尾：0%
+  if (hitCount === 1) return 25; // 中 1 尾：25%（擦邊球）
+  if (hitCount === 2) return 60; // 中 2 尾：60%（基本盤）
+  return 100;                    // 中 3 尾以上：100%（達標）
+}
+
 function renderBacktest() {
   const rows = [];
-  let hit = 0, total = 0;
+  let hit = 0, total = 0, totalStrictScore = 0;
   for (let i = Math.max(1, DRAWS.length - 30); i < DRAWS.length - 1; i++) {
     const topTails = new Set(computeTailStats(DRAWS.slice(0, i+1), DRAWS[i].n).slice(0, 5).map(r => r.t));
     const nxt = DRAWS[i+1];
     const nxtTails = new Set(nxt.n.map(n => n % 10));
     const matched = [...topTails].filter(t => nxtTails.has(t));
-    if (matched.length) hit++;
+    const periodScore = getStrictTailScore(matched.length);
+    if (matched.length >= 3) hit++;
+    totalStrictScore += periodScore;
     total++;
-    const badge = matched.length ? `<span class="pill teal">中 ${matched.join('、')}尾</span>` : '<span class="muted">未中</span>';
+    const badgeCls = periodScore === 100 ? 'teal' : (periodScore >= 60 ? 'amber' : 'rose');
+    const badge = matched.length
+      ? `<span class="pill ${badgeCls}">中 ${matched.join('、')}尾（${periodScore}%）</span>`
+      : '<span class="muted">未中（0%）</span>';
     rows.unshift(`<tr>
       <td>${DRAWS[i].id} → ${nxt.id}（${nxt.d}）</td>
       <td>${[...topTails].map(t=>t+'尾').join('、')}</td>
@@ -1003,11 +1015,12 @@ function renderBacktest() {
       <td>${badge}</td>
     </tr>`);
   }
+  const strictRate = total ? (totalStrictScore / total).toFixed(1) : '0.0';
   document.getElementById('backtestOut').innerHTML = `
     <div class="kpi-row" style="margin-bottom:10px">
       <div class="kpi"><div class="lbl">回測期數</div><div class="val">${total} 期</div></div>
-      <div class="kpi"><div class="lbl">命中期數</div><div class="val">${hit} 期</div></div>
-      <div class="kpi"><div class="lbl">命中率</div><div class="val">${(total?hit/total*100:0).toFixed(1)}%</div></div>
+      <div class="kpi"><div class="lbl">達標期數（≥3尾）</div><div class="val">${hit} 期</div></div>
+      <div class="kpi"><div class="lbl">嚴格加權準度</div><div class="val">${strictRate}%</div></div>
     </div>
     <table><thead><tr><th>期別轉移</th><th>預測 Top 5 尾</th><th>實際開出</th><th>結果</th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
 
